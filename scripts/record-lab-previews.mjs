@@ -3937,6 +3937,34 @@ const LABS = {
       await wait(1400);
     },
   },
+  "print-check": {
+    // the print, its ring and the label under it
+    focus: [104, 22, 330, 206],
+    zoom: 2,
+    /*
+     * One touch runs the sheet to Done, it holds, and a second touch runs it
+     * back to the print, so the clip ends on the frame it opens on and loops.
+     */
+    async run({ page, m, box }) {
+      const b = await page
+        .locator("[data-lab-demo] button[aria-describedby]")
+        .boundingBox();
+      const print = [b.x - box.x + b.width / 2, b.y - box.y + b.height / 2];
+      const tap = async () => {
+        await m.move(...print, 1);
+        await m.down();
+        await wait(60);
+        await m.up();
+        // off the print, or its hover holds it brighter than the first frame
+        await m.move(print[0], box.height - 6, 1);
+      };
+      await wait(900);
+      await tap();
+      await wait(3200);
+      await tap();
+      await wait(1900);
+    },
+  },
 };
 
 function crop(rect, bounds) {
