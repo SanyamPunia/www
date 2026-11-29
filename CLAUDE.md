@@ -2275,6 +2275,9 @@ experiment is a directory under `components/labs/`.
   `ink-hop` scopes a light and a deep stop per icon, since the author asked
   for a different colour on each fill, and a gloss needs both ends of its
   gradient. See its own section.
+  `print-check` scopes the purchase sheet's red and blue, since a print
+  read red and a purchase finished blue are the two states the sheet shows.
+  See its own section.
   `card-pack` scopes the foil of its pack, the card stock, one ground and ink
   per study and its holo spectrum, since a printed wrapper and a printed card
   are the objects. See its own section.
@@ -2492,9 +2495,9 @@ checked in as assets.
 - **`data-lab-demo` in `app/lab/[slug]/page.tsx` is the box every crop is
   measured against.** A wrapper rather than an attribute on `Demo`, since a
   `bare` entry has no frame and the recorder still has to find the same box.
-- Eighty-five clips, 8.9MB with their stills, 3.4 to 13.2 seconds each, at 60
-  frames a second. `scribble-type` and `text-reveal` are the long ones, since a
-  note takes 11s to write and the reveal clip plays five patterns.
+- A hundred clips, 11MB with their stills, 3.4 to 15.3 seconds each, at 60
+  frames a second. `overengineered-button`, `text-reveal` and `drop-zone` are
+  the long ones.
 
 ### `tab-overview`
 
@@ -14860,6 +14863,68 @@ is the bar and the frame loop. It is a draft (`live: false`).
   fill with no hop. `py-16` leaves room for the arc inside the frame. Verified
   at 1280px with a per-frame trace of a long hop and a mid-air retarget, with
   no console errors.
+
+### `print-check`
+
+The print on a phone's purchase sheet. Touch it and the ridges are read red,
+shrink to dots inside a ring that grows round them, a gap spins round the ring
+while the purchase goes through, then closes as a check draws in and the ring
+turns blue. Touch it again and the same timeline runs back to the print.
+`print.ts` is the drawing, `timeline.ts` every value as a function of time,
+and `index.tsx` moves the time and writes the values. It is a draft
+(`live: false`).
+
+- **The beats are the real sheet's**, studied frame by frame in a 30fps screen
+  recording of an App Store purchase and checked against the author's own
+  photos of one: a read of about a third of a second, ridges shrinking to dots
+  inside a ring, a gap that travels 270 degrees clockwise from six o'clock, and
+  a check drawn while the ring and check turn from red to blue. The label goes
+  to Processing on the touch and to Done as the check starts, crossfading in
+  place as the sheet's does.
+- **The beats overlap where the sheet waits, at the author's request for more
+  continuous motion.** The ring grows round both sides from twelve o'clock as
+  the ridges shrink, and the part not yet drawn is the gap, so when the ring is
+  whole the gap left at six o'clock is the spinner's and it moves off with a
+  sine ease and no pause. The gap closes as the spin slows, the colour turns as
+  it closes and the check draws as it turns. Measured per frame, the longest
+  stretch with nothing moving is 83ms, the beat after the read, against about
+  600ms of held print on the sheet. The forward run is 1.82s.
+- **A reset is the same timeline run backwards**, at 1.8x, and at 3.2x through
+  the spin and the held read so it does not rewind time spent waiting. The
+  check undraws, the ring turns red, the gap spins back and the ring ungrows,
+  the ridges grow out of their dots and the read fades to pale. About 0.82s.
+  Either way can be caught: a touch during a reset runs forwards from wherever
+  it is, measured with no frame standing still. A touch while it processes is
+  ignored, as on the sheet.
+- **Everything moving is a dash pattern set from `t`.** Each ridge's red is a
+  dash growing from one end and then pulled in to its middle, the ring is a
+  `pathLength` 360 path whose gap is placed by `strokeDashoffset`, and the
+  check is a dash along its two strokes. A frame is the same however it is
+  reached. Zero-length dashes are hidden, since a round cap paints a dot. Time
+  advances by the frame's own delta capped at 1/30s, so a hidden tab resumes
+  where it was rather than jumping.
+- **The print is drawn, not traced.** The sheet's glyph is about 70px in every
+  source found, too soft to trace its breaks, and the vector original only
+  exists inside Apple's compiled assets, which this does not extract. So
+  `print.ts` builds a loop print in the same style: arches over a core, a
+  little taller than wide, legs that sweep down and left (`BEND`), clipped to
+  the ring and broken into dashes at seeded places. 50 dashes.
+- **The print is the one control.** It is a button whose name follows the
+  state (touch to install, Processing and disabled, Start over), and the label
+  under it is the `role="status"` region, so each beat is announced once.
+  There was a separate Start over icon as well, and two buttons with one name
+  is what the check caught, so it went. Enter and Space work from the keyboard
+  and focus stays on the print throughout. A hover brightens the resting print.
+  A phone vibrates on the touch and on Done. Reduced motion jumps between rest
+  and Done.
+- **The two inks are the sheet's**: a red, faint at rest, and the system blue
+  of a finished purchase, scoped in `index.tsx` and blended in oklch.
+- Its clip is a touch, a hold on Done and a touch back, pinch-zoomed 2x round
+  the print and its label, 6.2s and 55KB. The pointer leaves the print after
+  each tap, since its hover held the last frame brighter than the first. First
+  and last frames match to 41dB. Verified in a browser at 1280 and 390px and
+  under reduced motion: touch, reset, a caught reset, the ignored touch, the
+  keyboard, focus, no sideways scroll and no console errors from the lab.
 
 ## Motion
 
