@@ -1585,7 +1585,7 @@ const ALL_LABS: LabMetadata[] = [
       "key insight: every beat is timed off a frame-by-frame study of a recording of the real sheet, and the sequence is one function of the time since the touch, so each ridge, the ring's gap and the check are dash patterns set from that one number.",
     ],
     createdAt: "2026-11-29",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/print-check/index.tsx",
     hint: "Touch the print. Touch it again to start over.",

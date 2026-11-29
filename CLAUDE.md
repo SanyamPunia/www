@@ -14871,8 +14871,7 @@ shrink to dots inside a ring that grows round them, a gap spins round the ring
 while the purchase goes through, then closes as a check draws in and the ring
 turns blue. Touch it again and the same timeline runs back to the print.
 `print.ts` is the drawing, `timeline.ts` every value as a function of time,
-and `index.tsx` moves the time and writes the values. It is a draft
-(`live: false`).
+and `index.tsx` moves the time and writes the values. It is live.
 
 - **The beats are the real sheet's**, studied frame by frame in a 30fps screen
   recording of an App Store purchase and checked against the author's own
