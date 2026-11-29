@@ -1577,6 +1577,19 @@ const ALL_LABS: LabMetadata[] = [
       "https://github.com/SanyamPunia/www/blob/main/components/labs/ink-hop/index.tsx",
     hint: "Pick an icon. Pick another while the drop is in the air.",
   },
+  {
+    slug: "print-check",
+    title: "Print Check",
+    description: [
+      "the print on a purchase sheet. touch it and the ridges are read red, shrink to dots and leave the ring round them, a gap runs round the ring while it processes, and a check draws in as it turns blue. touch it again and it all runs back.",
+      "key insight: every beat is timed off a frame-by-frame study of a recording of the real sheet, and the sequence is one function of the time since the touch, so each ridge, the ring's gap and the check are dash patterns set from that one number.",
+    ],
+    createdAt: "2026-11-29",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/print-check/index.tsx",
+    hint: "Touch the print. Touch it again to start over.",
+  },
 ];
 
 /**
@@ -1745,6 +1758,7 @@ export const IMPLEMENTED_LABS = [
   "paint-mixer",
   "dither-morph",
   "ink-hop",
+  "print-check",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
