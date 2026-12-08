@@ -1590,6 +1590,22 @@ const ALL_LABS: LabMetadata[] = [
       "https://github.com/SanyamPunia/www/blob/main/components/labs/print-check/index.tsx",
     hint: "Touch the print. Touch it again to start over.",
   },
+  {
+    slug: "knit-envelope",
+    title: "Knit Envelope",
+    description: [
+      "a knitted envelope with a gift card inside. click it and the felt seal peels off, the flap turns over to show its lining, the card slides out to the front and two patches press onto it.",
+      "key insight: every surface is knitted stitch by stitch into a canvas once, at load, from a chart, so the motion is one gsap timeline over transforms that never repaints, and a click part way reverses it from where it is.",
+      "the stitches are two shaded legs with twisting plies, the rib hem is purl bumps between them, and the words are satin stitch laid over a mask of the script.",
+    ],
+    createdAt: "2026-12-08",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/knit-envelope/textiles.ts",
+    flush: true,
+    wide: true,
+    hint: "Click the envelope, or pick a state below. Either way can be caught.",
+  },
 ];
 
 /**
@@ -1759,6 +1775,7 @@ export const IMPLEMENTED_LABS = [
   "dither-morph",
   "ink-hop",
   "print-check",
+  "knit-envelope",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
