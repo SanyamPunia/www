@@ -2137,7 +2137,7 @@ experiment is a directory under `components/labs/`.
   `radial-menu`, `flip-clock`, `wrapped-pattern`, `book-shelf`, `shelf-drop`,
   `crack-button`, `stem-picker`, `pixel-reveal`, `ember-burst`,
   `notice-stack`, `tide-card`, `cube-orbit`, `foil-card`, `heart-flipbook`,
-  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer` and `dither-morph` use it. `ember-burst`, `cube-orbit` and
+  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph` and `knit-envelope` use it. `ember-burst`, `cube-orbit` and
   `heart-flipbook` are the three entries where `flush` governs part of the
   frame rather than all of it: the stage runs to all four of its edges and the
   strip beneath carries its own padding, since a range track or a row of pills running into a hairline is not
@@ -2152,7 +2152,7 @@ experiment is a directory under `components/labs/`.
   blog's. `condensation`, `morphing-toolbar`, `live-activities`,
   `specimen-stack`, `loupe`, `rain-splatter`, `bubble-wrap`, `point-cloud`,
   `ember-burst`, `region-comment`, `home-hub`, `cube-orbit`, `reader-mode`,
-  `event-stacking`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer` and `dither-morph` use it.
+  `event-stacking`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph` and `knit-envelope` use it.
   - **The ten older ones were chosen by looking at every lab's still**, for a
     surface to work in that the column shrinks: a map, a canvas, a scene, a
     page with a sidebar or a calendar. Single objects and components were
@@ -2278,6 +2278,9 @@ experiment is a directory under `components/labs/`.
   `print-check` scopes the purchase sheet's red and blue, since a print
   read red and a purchase finished blue are the two states the sheet shows.
   See its own section.
+  `knit-envelope` scopes its yarns, a blue envelope lined in coral, a green
+  card worked in lemon, a pink patch and two felt stars, since a knitted
+  object's yarns are the object. See its own section.
   `card-pack` scopes the foil of its pack, the card stock, one ground and ink
   per study and its holo spectrum, since a printed wrapper and a printed card
   are the objects. See its own section.
@@ -14924,6 +14927,92 @@ and `index.tsx` moves the time and writes the values. It is live.
   and last frames match to 41dB. Verified in a browser at 1280 and 390px and
   under reduced motion: touch, reset, a caught reset, the ignored touch, the
   keyboard, focus, no sideways scroll and no console errors from the lab.
+
+### `knit-envelope`
+
+A knitted envelope with a gift card inside, floating in a light studio. Click it and the
+felt seal peels off, the flap turns over to show its coral lining, the card
+slides out and comes to the front, and an aida patch and a felt star press
+onto it. Click again and it runs back. `textiles.ts` is the sewing box,
+`pieces.ts` cuts the envelope, card and patches from it, and `index.tsx`
+places them and runs one timeline. It is live.
+
+- **Every surface is drawn once, at load, into a canvas, and nothing repaints
+  while it moves.** The timeline only writes transforms and opacity, so the
+  opening is compositor work. Each piece is drawn at 2x at least, since the
+  scene is scaled to the stage.
+- **A knit stitch is two legs leaning into a V**, each an ellipse shaded across
+  like a round yarn, with three light and three dark plies twisting along it
+  and its foot shaded where it tucks under the next row. Broad faint patches
+  lighter and darker stand for an uneven dye lot. Rows wander by a sine
+  of their row and column, and each stitch is heathered a little lighter or
+  warmer, so the fabric is not a printed grid. Loose fibres stand off the
+  surface and off every cut edge, found by testing points just inside the
+  edge's path.
+- **Patterns are charts.** A chart gives each stitch a colour or a purl, so the
+  lining's crosses and the card's diamond band and snowflake are colour
+  changes in the knit, not prints over it. The card's foot
+  is a k1 p1 rib: purl bumps drawn first and sunk, knit columns over them.
+- **The card leads with its words and puts the amount on a label.** "gift
+  card" is satin stitch, parallel threads laid over a mask of the script with
+  a cast shadow and a light rim, left-aligned and sized to fill the line inside
+  the hem. The amount is on a cream woven label sewn on at both ends, as a
+  sweater's care tag is, a little off square: its type is picks of pine thread
+  through a mask of the letters, in the site's Inter, read off the body's
+  computed font. The amount was knitted in 5 by 7 stitch digits before, which
+  read as chunky and fought the script for the top of the hierarchy. The script is Yellowtail, loaded
+  with `next/font` inside the lab as `split-to-edit` loads Poppins, and the
+  canvas waits on `document.fonts.load` before drawing the card. It is written
+  lowercase, since the stylesheet's lowercase does not reach a canvas.
+- **One gsap timeline, played to open and reversed to close**, so a click part
+  way turns it round from where it is. Closing runs at 1.35x. The beats
+  overlap: the flap starts while the seal is still lifting, and the card rises
+  while the flap settles.
+  - **The flap turns in two halves** and goes behind the card at upright, where
+    the switch cannot be seen. Each face has a black shade that darkens the
+    outside as it turns from the light and clears off the lining as it lands.
+  - **The envelope sinks while the card rises**, 95px against 175px, so the card
+    is 270px clear of the pocket at 1.37s, the moment it passes in front. The
+    card rises on a slight arc, then settles forward on a `back.out` with a
+    lift shadow under it while the envelope drops to 0.92 with a little give,
+    taking its contact shadow on the table with it.
+  - **The seal peels in one keyframed move**: it tips 34 degrees off the flap
+    on its own perspective, then carries on up and away and fades once it has
+    left. It was two tweens with different eases, which kinked where they met.
+  - **The seal is on its own layer over the flap, not inside the flap's 3D.**
+    Inside it, the peel's tilt put half the seal behind the flap's plane and
+    it was cut off. The flap's hover peek moves it by what the tip does at 20
+    degrees, 3px up and 5% nearer.
+  - **The pocket's mouth is shallower than the flap**, 0.45 of the height
+    against the flap's 0.62, so the shut flap covers the pocket's seam and only
+    one line of stitching shows.
+- **The hand:** a mouse over the stage tilts the scene up to 5 and 7 degrees on
+  `quickTo`, about its resting angle, the flap peeks open 20 degrees while the envelope is shut, and a
+  press dips the scene to 0.985.
+- The whole stage is one `button` whose label says what a click will do. Enter
+  and Space work. Reduced motion jumps the timeline to either end and drops the
+  float, tilt, peek and press, and keeps the resting angle.
+- **It is shot the way design showcases show an object** (recent.design,
+  inspora.design, at the author's request): one object centred on a `fill`
+  ground with a `bg` sweep of light behind it, turned to a resting angle of 9,
+  -7 and -2 degrees, floating on a 2.8s breath 7px up with its shadow on the
+  floor tightening and fading as it rises. The float pauses off screen. The
+  drop shadows are a third of what they were on the dark table.
+- **A `Sealed` and `Opened` pill sits at the foot of the stage**, radios in
+  `reader-mode`'s segment style, as a second way in beside clicking the
+  envelope. Both drive the same timeline, and picking the state it is already
+  in does nothing.
+  - **The segments are toggle buttons with `aria-pressed`, not radios.** As
+    radios in labels, a click focused the hidden input, and a Chromium-based
+    browser painted the keyboard ring round the segment, which read as a dark
+    border. Cancelling the label's `mousedown` did not help, since a label's
+    click focuses its control anyway. A button clicked with a mouse does not
+    match `:focus-visible`, so the ring is Tab only. The active segment is a
+    `bg` fill and a small shadow, with no outline of its own.
+- It is `flush` and `wide`, `aspect-8/5` with a `min-h-112` floor.
+- Its clip brings the hand onto the envelope so it tilts and the flap peeks,
+  clicks it open, holds on the card, clicks it shut and takes the hand off
+  the bottom of the stage so it settles to its resting angle. 9.4s and 151KB.
 
 ## Motion
 
