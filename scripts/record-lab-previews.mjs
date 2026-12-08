@@ -3965,6 +3965,36 @@ const LABS = {
       await wait(1900);
     },
   },
+  "knit-envelope": {
+    // a `wide` lab: the clip is the whole 8:5 stage
+    focus: [0, 0, 864, 540],
+    design: 538,
+    /*
+     * The hand comes onto the envelope, so it tilts and the flap peeks, a
+     * click opens it and the card comes out, it holds, a second click tucks
+     * the card back, and the hand leaves, so the envelope settles to the
+     * resting angle it opened on.
+     */
+    async run({ page }) {
+      const st = await page.locator("[data-lab-demo]").boundingBox();
+      const at = (u, v) => [st.x + st.width * u, st.y + st.height * v];
+      await wait(700);
+      await page.mouse.move(...at(0.58, 0.46), { steps: 18 });
+      await wait(700);
+      await page.mouse.down();
+      await page.mouse.up();
+      await wait(1200);
+      await page.mouse.move(...at(0.45, 0.4), { steps: 30 });
+      await wait(2300);
+      await page.mouse.down();
+      await page.mouse.up();
+      await wait(2300);
+      await page.mouse.move(st.x + st.width / 2, st.y + st.height + 60, {
+        steps: 14,
+      });
+      await wait(1100);
+    },
+  },
 };
 
 function crop(rect, bounds) {
