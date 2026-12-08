@@ -1599,7 +1599,7 @@ const ALL_LABS: LabMetadata[] = [
       "the stitches are two shaded legs with twisting plies, the rib hem is purl bumps between them, and the words are satin stitch laid over a mask of the script.",
     ],
     createdAt: "2026-12-08",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/knit-envelope/textiles.ts",
     flush: true,
