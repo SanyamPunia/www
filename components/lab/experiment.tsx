@@ -659,6 +659,10 @@ const EXPERIMENTS: Record<ImplementedLab, React.ComponentType> = {
     () => import("@/components/labs/knit-envelope").then(ready),
     { ssr: false, loading: Placeholder },
   ),
+  "string-button": dynamic(
+    () => import("@/components/labs/string-button").then(ready),
+    { ssr: false, loading: Placeholder },
+  ),
 };
 
 /** how long the frame takes to reach the lab's own height, and the lab to fade in */

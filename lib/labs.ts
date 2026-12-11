@@ -1606,6 +1606,21 @@ const ALL_LABS: LabMetadata[] = [
     wide: true,
     hint: "Click the envelope, or pick a state below. Either way can be caught.",
   },
+  {
+    slug: "string-button",
+    title: "String Button",
+    description: [
+      "a button drawn as one thin string. grab its edge and pull and it stretches out to the hand, let go and it snaps back and wobbles, press the middle and it gives, then pops.",
+      "key insight: the outline is a closed loop of 144 points under tension, the discrete laplacian pulling each toward its neighbours, on a weak spring to the pill, so one pulled point draws a tent and a release sends a wave round the loop.",
+      "the string thins as it stretches, pulled too far it slips off the hand, and the label is stuck to the face by mean value coordinates, so it bends with the edge.",
+    ],
+    createdAt: "2026-12-11",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/string-button/rope.ts",
+    flush: true,
+    hint: "Grab the button's edge and pull. Pull too far and it slips.",
+  },
 ];
 
 /**
@@ -1776,6 +1791,7 @@ export const IMPLEMENTED_LABS = [
   "ink-hop",
   "print-check",
   "knit-envelope",
+  "string-button",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
