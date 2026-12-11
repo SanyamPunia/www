@@ -2137,7 +2137,7 @@ experiment is a directory under `components/labs/`.
   `radial-menu`, `flip-clock`, `wrapped-pattern`, `book-shelf`, `shelf-drop`,
   `crack-button`, `stem-picker`, `pixel-reveal`, `ember-burst`,
   `notice-stack`, `tide-card`, `cube-orbit`, `foil-card`, `heart-flipbook`,
-  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph` and `knit-envelope` use it. `ember-burst`, `cube-orbit` and
+  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope` and `string-button` use it. `ember-burst`, `cube-orbit` and
   `heart-flipbook` are the three entries where `flush` governs part of the
   frame rather than all of it: the stage runs to all four of its edges and the
   strip beneath carries its own padding, since a range track or a row of pills running into a hairline is not
@@ -2278,6 +2278,9 @@ experiment is a directory under `components/labs/`.
   `print-check` scopes the purchase sheet's red and blue, since a print
   read red and a purchase finished blue are the two states the sheet shows.
   See its own section.
+  `string-button` scopes an indigo face, string and shadow, since the author
+  asked for a coloured button in the family Linear and Vercel use. See its own
+  section.
   `knit-envelope` scopes its yarns, a blue envelope lined in coral, a green
   card worked in lemon, a pink patch and two felt stars, since a knitted
   object's yarns are the object. See its own section.
@@ -15013,6 +15016,95 @@ places them and runs one timeline. It is live.
 - Its clip brings the hand onto the envelope so it tilts and the flap peeks,
   clicks it open, holds on the card, clicks it shut and takes the hand off
   the bottom of the stage so it settles to its resting angle. 9.4s and 151KB.
+
+### `string-button`
+
+A button drawn as one thin string. Grab its edge and pull, and the string
+stretches out to the hand in a tent and thins as it goes. Let go and it snaps
+back and wobbles, with the wave running round the loop. Pulled too far, it
+slips off the hand. A press on the middle pulls the loop in and a release pops
+it out. `rope.ts` is the physics, pure and DOM-free, and `index.tsx` the hand,
+the paint and one frame loop. It is live.
+
+- **The outline is a closed loop of 144 points, and three forces act on each
+  one.** A weak spring to its place on the pill (300/s^2), tension along the
+  string as the discrete Laplacian of the loop (60000/s^2 per point spacing),
+  and damping: a plain drag plus a drag on the Laplacian of the velocity, which
+  takes the short waves out fast and leaves the long wobble ringing.
+- **Both springs are measured against the rest shape's own Laplacian**, so the
+  pill is the equilibrium. Without that, the tension rounds the pill into a
+  blob at rest.
+- **The tension is 200 times the shape spring, and that ratio is the look.** A
+  pulled point draws a tent about 14 points wide on each side, which reads as a
+  band round a finger. A lower ratio gives a spike, and a higher one pulls the
+  whole button out of shape.
+- **The loop is integrated at a fixed 600Hz**, several steps a frame from an
+  accumulator, capped at 24 a frame. The fastest wave is
+  `sqrt(4 * 60000 + 300)` rad/s, which is 0.82 of the 2 that explicit
+  integration allows at that step. A step per frame at 60Hz is unstable.
+- **The held point is pinned to the hand and carries the hand's smoothed
+  speed**, so letting go flings it. A hand still for 60ms before letting go
+  throws nothing. A grab closes the gap from the string to the pointer over
+  60ms, so the string does not jump to the hand.
+- **A held point slips off at 0.46 of the stage's short side from its rest
+  place**, released with the hand's speed. That keeps the string on the stage
+  and gives the pull an end.
+- **The middle of the button is a body on its own spring**, pulled by 35% of the
+  loop's shape forces. A pulled edge drags the whole button toward the hand,
+  and it swings back on release.
+- **The string thins as it stretches**, 1.6px at rest times the square root of
+  the rest length over the length now, down to 0.7px.
+- **The label is stuck to the face and bends with it.** `warp.ts` draws the
+  text once into a canvas, in the font a hidden span is set in, after
+  `document.fonts.ready`, and lays a 14 by 3 grid over it. Each grid point is
+  tied to the loop by its mean value coordinates, worked out once from the rest
+  shape, so its place in any frame is a weighted sum of where the loop's points
+  are now. Each cell is then drawn as two triangles with their own affine map.
+  - **It was a DOM span that followed the loop's centroid first**, and a pulled
+    edge crossed over it, so the text floated off the button. The author asked
+    for it to stay on the button and wrap with the edge.
+  - **The weights reproduce any affine map exactly**, so at rest, under a press
+    and while the body swings, the grid is one affine map. That case is drawn
+    as one image, since the triangles overlap by 0.35px at their edges to hide
+    seams, and the overlap thickens the glyphs a little.
+  - **The text is clipped to the face.** A narrow tent folds the face over the
+    letters it passes, so they are covered where the fold is rather than drawn
+    off the button.
+  - **The outline is a `Path2D`**, since each triangle begins a path of its own
+    and the stroke after them used to draw the last triangle.
+- A press pulls the rest shape in by 7% and a release adds 110px/s outward to
+  every point. The pop is that kick, not a keyframe.
+- **It scopes an indigo of its own**, at the author's request for a colour in
+  the family Linear and Vercel use for a primary action: a face that runs from
+  `#7480ea` at the top to `#5561d4` at the foot, the string in the deeper
+  `#3a43a8`, and a shadow in the same hue at 38%, so the button sits in
+  coloured light rather than grey. The label is pinned to `#fff` inline, per
+  the rule for text on a theme-constant fill. The gradient follows the body,
+  so the light stays above the button wherever it is pulled.
+- **Touch:** the stage is `touch-pan-y`, so a swipe still scrolls the page. A
+  `touch-none` box covers the button and 22px round it, so a touch that starts
+  on the string is a pull. A touch grabs within 22px of the string and a mouse
+  within 12px.
+- **The cursor says what a press would do**, through `data-cursor`: `grab` on
+  the string, `pointer` inside, `grabbing` while held. That is one more place
+  the shared `cursor-pointer` rule is off.
+  - **A release reads what is under the mouse again.** It used to reset to the
+    arrow, so a click left an arrow over the button until the mouse moved.
+  - **A pull is read against the resting button**, since it lets go with the
+    string still under the mouse and the cursor stayed `grab` over empty
+    stage.
+- **A transparent button over the pill is the keyboard's path.** Enter or Space
+  presses it, and the arrows pluck the side they point at, harder with Shift.
+- **Reduced motion keeps the same springs, critically damped**, and drops the
+  pop and the fling. A pull still follows the hand, and a release returns it
+  with no overshoot.
+- **The loop runs while the stage is on screen and the string is moving**, and
+  puts every point back on the pill once it has settled.
+- It is `flush`, `aspect-8/5` with a `min-h-78` floor, with its own inset ring.
+  Verified at 1280 and 390px with no console errors.
+- Its clip pulls the right edge out slowly and lets go, pulls the top edge up
+  into a drop and lets go, presses the middle once, and waits for the string to
+  settle on the pill it opens on. 9.7s and 57KB.
 
 ## Motion
 
