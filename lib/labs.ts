@@ -1615,7 +1615,7 @@ const ALL_LABS: LabMetadata[] = [
       "the string thins as it stretches, pulled too far it slips off the hand, and the label is stuck to the face by mean value coordinates, so it bends with the edge.",
     ],
     createdAt: "2026-12-11",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/string-button/rope.ts",
     flush: true,
