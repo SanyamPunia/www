@@ -3965,6 +3965,44 @@ const LABS = {
       await wait(1900);
     },
   },
+  "string-button": {
+    // the stage is the card's own 8:5, so the clip is the whole demo
+    focus: [0, 0, 538, 336],
+    /*
+     * The hand takes the button's right edge and pulls it out slowly, so the
+     * string draws its tent and thins, and lets go, so it snaps back and
+     * wobbles. Then it takes the top edge and pulls it up into a drop, lets
+     * go, and presses the middle once so the loop gives and pops. It waits
+     * for the string to settle, so the clip ends on the pill it opens on.
+     */
+    async run({ m }) {
+      const pull = async (from, to, frames) => {
+        await m.move(...from);
+        await wait(120);
+        await m.down();
+        for (let k = 1; k <= frames; k++) {
+          const t = k / frames;
+          const e = t * t * (3 - 2 * t);
+          await m.move(
+            from[0] + (to[0] - from[0]) * e,
+            from[1] + (to[1] - from[1]) * e,
+          );
+          await wait(16);
+        }
+        await wait(200);
+        await m.up();
+      };
+      await wait(600);
+      await pull([364, 168], [462, 212], 50);
+      await wait(1500);
+      await pull([269, 140], [282, 34], 46);
+      await wait(1400);
+      await m.click(269, 168);
+      await wait(2000);
+      await m.move(269, 330);
+      await wait(200);
+    },
+  },
   "knit-envelope": {
     // a `wide` lab: the clip is the whole 8:5 stage
     focus: [0, 0, 864, 540],
