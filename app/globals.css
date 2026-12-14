@@ -234,6 +234,21 @@ html[data-dragging="true"] * {
 }
 
 /*
+ * The home page's mascot, `components/labs/stick-figure/`. Its canvas lies over
+ * the prose and takes no pointer, so the cursor that says it can be picked up
+ * has to be written to the page: `grab` over the figure, `grabbing` while it is
+ * held, wherever the hand has taken it.
+ */
+html[data-mascot="grab"],
+html[data-mascot="grab"] * {
+  cursor: grab;
+}
+html[data-mascot="held"],
+html[data-mascot="held"] * {
+  cursor: grabbing;
+}
+
+/*
  * A number being scrubbed, for `components/labs/scrub-number/`. The hand
  * leaves the label in its first few pixels, so the resize cursor has to belong
  * to the page rather than to the label for as long as the scrub runs.

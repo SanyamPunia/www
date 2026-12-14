@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Avatar } from "@/components/home/avatar";
+import { MascotRule } from "@/components/home/mascot";
 import { SiteFooter } from "@/components/home/site-footer";
 import { DiaText } from "@/components/ui/dia-text";
 import { InlineLink } from "@/components/ui/inline-link";
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
  * 1030ms   "currently" underline sweeps left → right (450ms)
  * 1170ms   "write"                   (stagger 140ms)
  * 1310ms   "lab"
+ * 10000ms  the rule slides down to make room for the mascot (460ms)
+ * 10300ms  the mascot rises from behind the rule, drawing itself (1.5s)
  *
  * The album cover behind the avatar is outside all of this. It arrives on a
  * network response, fades itself in, and then loops independently.
@@ -164,8 +167,12 @@ export default function Page() {
             </RevealItem>
           ))}
 
+          {/*
+           * The rule, and the mascot that arrives on it once the reader has
+           * settled. See `components/home/mascot.tsx`.
+           */}
           <RevealItem>
-            <hr className="border-stroke" />
+            <MascotRule />
           </RevealItem>
 
           <RevealItem>
