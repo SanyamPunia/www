@@ -1621,6 +1621,21 @@ const ALL_LABS: LabMetadata[] = [
     flush: true,
     hint: "Grab the button's edge and pull. Pull too far and it slips.",
   },
+  {
+    slug: "stick-figure",
+    title: "Stick Figure",
+    description: [
+      "a stick figure drawn in pen that watches the pointer. it turns its head and reaches a hand or a foot toward it, and grabbed by any part, the rest of it hangs and swings.",
+      "key insight: one number is the share of the standing pose. a damped spring pulls each joint to that pose and gravity takes the rest, so letting go is that number falling to 0 and getting up is it climbing back.",
+      "the pose is rebuilt every frame with two-bone `ik` for the elbows and knees, and the pen redraws seven times a second, so the lines wobble like an animated sketch.",
+    ],
+    createdAt: "2026-12-14",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/stick-figure/ragdoll.ts",
+    flush: true,
+    hint: "Point near it, then grab any part and drop it.",
+  },
 ];
 
 /**
@@ -1792,6 +1807,7 @@ export const IMPLEMENTED_LABS = [
   "print-check",
   "knit-envelope",
   "string-button",
+  "stick-figure",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
