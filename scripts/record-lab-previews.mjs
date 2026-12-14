@@ -4003,6 +4003,45 @@ const LABS = {
       await wait(200);
     },
   },
+  "stick-figure": {
+    // the stage is the card's own 8:5, so the clip is the whole demo
+    focus: [0, 0, 538, 336],
+    /*
+     * The figure stands in the middle with its head at about (269, 192). The
+     * hand comes near its right side, so it turns and reaches, then takes it by
+     * the head and lifts it, so it kicks. It is held still over the middle and
+     * let go with no throw, so it rights itself and lands on its feet where it
+     * started, and the hand leaves for the far corner, so the clip ends on the
+     * figure it opens on.
+     */
+    async run({ m }) {
+      const glide = async (from, to, frames) => {
+        for (let k = 1; k <= frames; k++) {
+          const t = k / frames;
+          const e = t * t * (3 - 2 * t);
+          await m.move(
+            from[0] + (to[0] - from[0]) * e,
+            from[1] + (to[1] - from[1]) * e,
+          );
+          await wait(16);
+        }
+      };
+      await wait(600);
+      await glide([480, 300], [318, 205], 40);
+      await wait(900);
+      await glide([318, 205], [269, 190], 16);
+      await wait(150);
+      await m.down();
+      await glide([269, 190], [300, 70], 40);
+      await glide([300, 70], [240, 80], 14);
+      await glide([240, 80], [269, 70], 14);
+      await wait(700);
+      await m.up();
+      await wait(2200);
+      await glide([269, 70], [12, 12], 30);
+      await wait(900);
+    },
+  },
   "knit-envelope": {
     // a `wide` lab: the clip is the whole 8:5 stage
     focus: [0, 0, 864, 540],
