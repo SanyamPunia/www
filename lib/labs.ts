@@ -1630,7 +1630,7 @@ const ALL_LABS: LabMetadata[] = [
       "the pose is rebuilt every frame with two-bone `ik` for the elbows and knees, and the pen redraws seven times a second, so the lines wobble like an animated sketch.",
     ],
     createdAt: "2026-12-14",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/stick-figure/ragdoll.ts",
     flush: true,

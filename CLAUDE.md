@@ -15115,7 +15115,7 @@ rights itself in the air, gets up through a kneel, and sits and sleeps when it
 is left alone. `ragdoll.ts` is the physics and the postures, pure and DOM-free,
 `pen.ts` the sketchy line, `figure-sound.ts` the sound, `figure.tsx` the state
 machine, the face, the effects and both variants, and `index.tsx` the lab's
-variant. It is a draft (`live: false`).
+variant. It is live.
 
 #### The physics
 
