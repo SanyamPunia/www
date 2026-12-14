@@ -2137,7 +2137,7 @@ experiment is a directory under `components/labs/`.
   `radial-menu`, `flip-clock`, `wrapped-pattern`, `book-shelf`, `shelf-drop`,
   `crack-button`, `stem-picker`, `pixel-reveal`, `ember-burst`,
   `notice-stack`, `tide-card`, `cube-orbit`, `foil-card`, `heart-flipbook`,
-  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope` and `string-button` use it. `ember-burst`, `cube-orbit` and
+  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope`, `string-button` and `stick-figure` use it. `ember-burst`, `cube-orbit` and
   `heart-flipbook` are the three entries where `flush` governs part of the
   frame rather than all of it: the stage runs to all four of its edges and the
   strip beneath carries its own padding, since a range track or a row of pills running into a hairline is not
@@ -15106,6 +15106,163 @@ the paint and one frame loop. It is live.
   into a drop and lets go, presses the middle once, and waits for the string to
   settle on the pill it opens on. 9.7s and 57KB.
 
+### `stick-figure`
+
+A stick figure drawn in pen that pays attention, and the engine for its two
+homes: the lab's stage, and the mascot on the home page's rule. It watches a
+pointer and reaches for it, flinches from a fast one, kicks while it is held,
+rights itself in the air, gets up through a kneel, and sits and sleeps when it
+is left alone. `ragdoll.ts` is the physics and the postures, pure and DOM-free,
+`pen.ts` the sketchy line, `figure-sound.ts` the sound, `figure.tsx` the state
+machine, the face, the effects and both variants, and `index.tsx` the lab's
+variant. It is a draft (`live: false`).
+
+#### The physics
+
+- **Eleven points and ten bones, integrated with Verlet at 240Hz**, with eight
+  passes of length constraints a step. Soft ties across the joints hold a limp
+  body's shape, and **they fade as the pose takes over**, since the one between
+  the knees otherwise stops a pair of crossed legs from uncrossing after a fall.
+- **One number, `w`, is the share of the pose.** Each point has a damped spring
+  (520/s², damping ratio 0.72) toward its pose, scaled by `w`, and gravity
+  scaled by `1 - w`. Held or falling, `w` is 0.
+- **`fx` and `fy` on the rig are extra accelerations for one frame**, which the
+  component writes for the kicks, the reaches and the righting reflex.
+- **Floor friction scales with `1 - w`.** Applied on every step a standing foot
+  rests on the floor, it glued the feet where they landed and the springs could
+  not move them.
+- **A held figure hangs, it does not whirl.** While held the air is thicker
+  (0.9935 a step against 0.9988 free), no point moves faster than 900 units a
+  second, the held point trails the pointer on a 45ms time constant, and the
+  tie from the head to the hips is stiff. A release throws at most 1100 units a
+  second, and a hand still for 60ms throws nothing.
+- **Two surfaces.** `floor` holds everything. `slab` is one ledge that holds
+  what comes down onto it from above and lets anything below pass up through
+  it. `ground` is the surface the pose stands on, and `step` records the
+  hardest hit, the point that took it and the surface it was on.
+
+#### The postures
+
+- **A posture is a spec, mixed before it is solved**: the hips, the spine's
+  lean, the head's tilt, and where each hand and foot aims. `stand`, `kneel` and
+  `sit` each make one, `mix` blends them by the weights in `Act`, and `solve`
+  turns the result into joints, with two-bone IK for the elbows and knees
+  picking the bend that points out and down.
+- **Standing watches the pointer.** The spine leans toward it, the head turns
+  further, and the hand on its side reaches for a pointer near and above the
+  hips, the foot for one near and below them.
+- **Gestures are edits to the spec**: a hand scratching behind the head, a
+  hand brushing down the body, hands on the hips, a head shake, a lean away, a
+  shift of the hips. Each runs on its own clock with an envelope.
+
+#### The state machine
+
+- **Four modes: `stand`, `held`, `fall` and `rise`.**
+- **Held, it reacts.** The legs kick and the free hands reach for the hand that
+  has it, harder with panic, which follows how fast it is being shaken. The
+  face is squeezed shut, with a wavy mouth, or an open one when it panics.
+- **Falling, it rights itself.** The head floats and the feet sink, so a slow
+  fall turns feet first. The face is wide-eyed. Speed lines trail a fast body.
+- **Landing on its feet** is a hit by a foot or knee while it is upright. It
+  stands at once on the surface under its hips, crouched by how hard it hit, and
+  stumbles a step on in the direction it was moving.
+- **Landing in a heap** leaves it there until it is slow, or after 1.3s **of
+  time on a surface**, then it gets up. Counting from the throw instead made it
+  give up in mid-air and pick the wrong surface. Getting up kneels facing where
+  its head lies for half a second with crossed-out eyes, then stands, then does
+  one of three things: shakes its head, brushes itself off, or puts its hands on
+  its hips and glares at the pointer.
+- **Left alone**, after 3s it fidgets every few seconds: it looks around,
+  scratches its head, shifts its weight, or walks somewhere. A walk picks a spot
+  60 to 200 units along its surface, turning back if that way runs out, and
+  goes there at 42 units a second. `walk`, `walkPhase` and `walkDir` in `Act`
+  drive it: the legs swing half a stride apart and lift while swinging forward,
+  the arms swing against them, the hips bob and lean into the step, the head
+  looks ahead, and each foot set down is a very soft tap. On the home page it
+  walks along the rule, or along the foot of the page. Attention stops it. After 18s it sits, and after 26s it
+  sleeps with three z's. Attention wakes it, startled if it was asleep.
+- **A pointer that passes near it fast** (over 2600 units a second) makes it
+  flinch and hop back.
+
+#### The drawing
+
+- **Every arm and leg is one curve, not two bones**, a quadratic from the root
+  to the end with the joint as its control, pushed 35% past the joint. The body
+  is the same curve from the head's rim through the neck to the hips. The head
+  is one stroke a little more than once round, and it is not filled, so a limb
+  behind it shows through.
+- **The pen boils seven times a second**, every curve two strokes from a seeded
+  integer hash. `nib` floors the pen's scale at 0.55, so the mascot's lines do
+  not go sub-pixel.
+- **The face has eight expressions**, in the head's own frame. Dust puffs and
+  impact lines mark a hard landing on the surface it hit.
+
+#### The sound
+
+- **Five quiet sounds**, synthesised on `crack-sound.ts`'s shape with nothing
+  fetched: a grab is a snag of cloth, a throw over 320 units a second a whoosh,
+  a landing a thud scaled by the hit (silent under 220, never two inside
+  130ms), a foot set down a soft tap, and getting up a rising swish. The clock is
+  unlocked on the press, so the first grab of a visit may be silent.
+
+#### The lab
+
+- `flush`, `aspect-8/5` with a `min-h-78` floor, on `bg-surface` with its own
+  inset ring, and a drawn floor at 84% of the stage. The figure is about a third
+  of the stage. It watches the pointer only inside its stage.
+- **A transparent button over the stage is the keyboard's path.** Enter or
+  Space tosses the figure. The arrows make it look.
+- A touch on the figure is a grab and a touch anywhere else scrolls: the stage
+  is `touch-pan-y`, and a non-passive `touchstart` cancels the scroll only near
+  the drawing. `cursor-grab` over it and `cursor-grabbing` while held, through
+  `data-cursor`, one more place the shared `cursor-pointer` rule is off.
+
+#### The mascot
+
+`components/home/mascot.tsx` is the home page's rule and the mascot on it.
+
+- **It arrives once the reader has settled.** 10s after load the rule slides
+  down 2.5rem, then 300ms later, while the rule is still settling, the figure
+  comes up from behind the rule while it draws itself, head, body, arms, legs,
+  eyes last. **Both moves are the Spotify cover's own**, `cover-reveal`: 460ms on
+  `cubic-bezier(0.22, 1, 0.36, 1)` for the rule, and the same curve over 520ms
+  for the figure rising, clipped at the line and fading in, so it emerges from
+  behind the rule the way the cover does from behind the avatar.
+- **Its world is the whole page, in page coordinates.** The canvas is fixed
+  over the window, portaled into `body` so no filter or stacking above it
+  applies, and draws the world offset by the scroll. The figure stays put as the
+  page scrolls and can be thrown anywhere on it.
+- **The rule is the slab and the bottom of the page is the floor.** A throw
+  that lands on the rule stands on it, and rides it if the rule moves. A throw
+  that misses falls to the foot of the page and stands there. `under` picks the
+  surface under the hips when it gets up.
+- **The canvas takes no pointer**, so the prose under it still selects and its
+  links still click. The pointer is heard on the window and hit tested against
+  the drawing, a grab prevents the press's default so nothing is selected, and
+  the cursor is written to `<html>` as `data-mascot`, read by a global rule in
+  `globals.css`.
+- **It is decoration**: out of the tab order, with no keyboard path, the call
+  the portrait makes. It is 48px tall.
+- **Its loop runs while the page is open**, since it breathes and the pen boils
+  at rest.
+
+#### Reduced motion
+
+- **It keeps the gestures and drops the life.** No breathing, boil, kicks,
+  righting, throw, toss, fidgets, sitting, sleeping, effects or flinch, and a
+  standing figure takes its pose in one step, so the loop stops at rest. The
+  mascot's rule moves and the figure appears in one step.
+
+Verified in a browser at 1280px: the lab's hover, grab, panic, a landing on
+its feet, a heap and the get-up, the fidget, sit, sleep and wake, and on the
+home page the arrival, a throw onto the rule and a drop past it to the page's
+foot, with no console errors.
+
+Its clip brings the hand near its right side so it turns and reaches, lifts it
+by the head so it kicks, holds it still over the middle and drops it, so it
+rights itself and lands on its feet near where it started, and leaves for the
+far corner. 10.8s and 73KB.
+
 ## Motion
 
 **Every page opens on the same stagger.** `Reveal` wraps the page column and
@@ -15942,6 +16099,9 @@ package, no provider component and no per-route call.
   drawings by group, `index.ts` the one import path and `catalog.ts` the
   whole set for `/icons`. `components/icon-sheet/` is that page's sheet. See
   Icons above.
+  `components/home/mascot.tsx` is the home page's rule and the stick figure
+  that arrives on it, the lab's `stick-figure` in its `mascot` variant. See
+  `stick-figure` under Lab.
   `components/home/avatar.tsx` is the first block on the home page: the photo,
   with the now-playing cover stacked behind it. `portrait.tsx` beside it is the
   stack and everything it does, `use-falling.ts` is one falling body and
