@@ -222,6 +222,9 @@ in the light tokens to sit it against.
   than. The whole stage inverts. The glow's ground is `inverse-bg` and its
   ramps are scoped hues, see the list below, and the field is `inverse-fill`
   with an `inverse-stroke` edge.
+- `components/labs/pr-status/` is a dithered glow round a status pill, the
+  same case again: the glow needs a dark ground to light. The whole stage
+  inverts.
 
 The values are the previous dark build's, so the two versions of the site stay
 recognisably related. `inverse-text` is 18.97:1 on `inverse-bg` and
@@ -2137,7 +2140,7 @@ experiment is a directory under `components/labs/`.
   `radial-menu`, `flip-clock`, `wrapped-pattern`, `book-shelf`, `shelf-drop`,
   `crack-button`, `stem-picker`, `pixel-reveal`, `ember-burst`,
   `notice-stack`, `tide-card`, `cube-orbit`, `foil-card`, `heart-flipbook`,
-  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope`, `string-button` and `stick-figure` use it. `ember-burst`, `cube-orbit` and
+  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope`, `string-button`, `stick-figure` and `pr-status` use it. `ember-burst`, `cube-orbit` and
   `heart-flipbook` are the three entries where `flush` governs part of the
   frame rather than all of it: the stage runs to all four of its edges and the
   strip beneath carries its own padding, since a range track or a row of pills running into a hairline is not
@@ -2281,6 +2284,9 @@ experiment is a directory under `components/labs/`.
   `string-button` scopes an indigo face, string and shadow, since the author
   asked for a coloured button in the family Linear and Vercel use. See its own
   section.
+  `pr-status` scopes one hue per pull request state, grey, green, red and
+  purple, since colour is what tells four states of one pill apart. Its glow
+  ramps are mixed from those hues and the ground. See its own section.
   `knit-envelope` scopes its yarns, a blue envelope lined in coral, a green
   card worked in lemon, a pink patch and two felt stars, since a knitted
   object's yarns are the object. See its own section.
@@ -16167,6 +16173,133 @@ package, no provider component and no per-route call.
   already listening rather than starting one. `og-video/` is a scene and its
   renderer, which needs no server: it writes `public/assets/og-video.mp4`, see
   SEO routes above.
+
+### `pr-status`
+
+A pull request's status pill on a dark stage. Each click moves it to the next
+state: draft, open, closed, open again, merged, and back to draft. `glyph.ts`
+holds the glyph in each state, `dither.ts` the dither for the glow and its
+ripple, and `index.tsx` the pill, the glow's canvas and the frame loop. It is
+a draft.
+
+- **The stage inverts, at the author's request.** It is `inverse-bg`, so the
+  glow has a ground to light. A dithered glow on `bg` has nothing to be
+  brighter than, which is `ember-burst`'s and `dither-input`'s case.
+- **The glow is never blended.** It is a four-stop ramp per state, from the
+  ground toward the hue, and an 8x8 Bayer threshold picks between two stops
+  per cell. A change of hue is cells flipping, never a cross-fade.
+- **The pill itself is not dithered, at the author's request.** It was at
+  first: its face was a canvas, the new hue took it cell by cell, and its top
+  half was dithered a step lighter. Inside a 28px pill with white text on it,
+  that read as noise. The pill is a flat fill again and fades to its new hue
+  over 240ms.
+- **A click sends the new hue out from the pointer in uneven patches.** A
+  keyboard press starts it at the pill's centre. Each cell's arrival is its
+  distance from the click, pushed up to 34px either way by smooth value
+  noise at a 22px grain, and dithered across a 14px band. The noise reads
+  from a new random seed on each click, so no two changes spread alike. The
+  front runs 72px past the pill's farthest corner, plus the noise's reach,
+  in 640ms on an ease out. Each cell flashes as it turns: up to 0.42 of
+  light over 10px behind its arrival, fading as `(1 - t)^2`. Once the front
+  has run, every cell is past it, so no stray lit cell keeps the old hue.
+- **It was a circle at first, and the author asked for randomness.** A clean
+  ring read as one specific shape, the same on every click.
+- **The first ripple was too much, by the author's call.** It ran off the
+  stage in 820ms with an 18px ring at 1.2, and was cut to stay inside the
+  glow.
+- **The front's threshold reads a shifted place in the matrix**, `(i + 3,
+  j + 5)`. The same cell's threshold picks both the level and the side of the
+  front otherwise, and the two patterns lined up.
+- **Glow cells are 3px**, rounded to whole device pixels, painted one pixel
+  per cell into a buffer and drawn up with `image-rendering: pixelated`.
+- **The glow runs on under the pill**, at its brightest, for
+  `dither-input`'s reason: a cell takes one value from its centre, and a glow
+  cut off at the edge left dark notches at the round ends.
+- **The glow follows the pill's rect every frame**, so it tracks the label's
+  width as `torph` animates it and the press scale. The loop runs while a
+  ripple, a hover ease or the 420ms after a change is in flight, and stops
+  after.
+- **Hover raises the glow's strength from 0.8 to 1**, eased per frame.
+- **A click mid-change starts a new one from the last target.** Cells the old
+  front had not reached flip to that target at once.
+
+- **The glyph is one drawing in every state, not four icons.** Three nodes, a
+  stem, a branch, an arrowhead and a cross. Every state gives every part a
+  value as plain points, so a change of state is one tween of numbers and the
+  icon morphs.
+- **One spring moves the whole glyph.** A change of state tweens one number
+  from 0 to 1 and repaints every part from it through refs, from the shape on
+  screen, so a click mid-morph picks up from there. The first version gave
+  each path its own motion tween and the fades a WAAPI timeline. The two ran
+  on different clocks, and a part faded at the wrong moment.
+- **A part a state does not use collapses onto the point it grows from, and
+  its stroke thins to 0 with it.** A zero-length line with round caps is a
+  dot, and the first version left one where the arrowhead or the cross had
+  gone.
+- **The draft's dots cross-fade with a solid copy of the branch.** Both copies
+  share one path. Tweening the dash pattern itself drew long broken dashes
+  between the two.
+- **The branch starts on node c's edge in every frame.** Its start and the node
+  both move when the glyph merges, and on a straight line the start cut inside
+  the node partway, since its offset from the node turns from up to left.
+  `branchPath` projects it back onto the edge.
+- **Each state is drawn by its parts.** Draft dots the branch with a
+  `strokeDasharray` of `0.01 2.4` and round caps. Open bends the branch to the
+  left and shows the arrowhead. Closed shortens the branch and grows the
+  cross. Merged moves the right node down and curves the branch into the stem.
+- **Checked frame by frame** with the page clock slowed 10x, all five
+  transitions, and with 13 clicks 60ms apart.
+- **The glyph is drawn for this lab.** It has the shape of GitHub's pull
+  request icons, but none of their paths.
+- **The hues are scoped and are not GitHub's.** Each state keeps the meaning
+  GitHub gives it, in a value of its own, and every one is 5:1 or more under
+  the white text. The text and glyph are pinned to white inline, since the
+  fill is a fixed hue.
+- **The label morphs with `torph`**, 320ms on the site's ease out, and the
+  pill's width follows the label. A caption under the pill named the next
+  action, and the author had it removed as noise. The button's `aria-label`
+  still names it.
+- **Reduced motion** paints the glyph's new state at once and sends no front:
+  the pill and the glow take the new hue in one frame. `torph` skips its own
+  animation.
+- **The focus ring is the state's hue at 0.9**, a 2px border 4.8px out from
+  the key, shown on `group-focus-visible`. The shared ring is `inverse-text`
+  at 30% here, and round a coloured key it read as a flat grey band.
+- **The pill's sizes are whole pixels: 28px tall, a 14px glyph and a 16px
+  line.** The site's spacing step is 3.2px, so the old `py-1.5` and
+  `text-action` line made the pill 28.78px. The label then sat on half pixels,
+  and Chrome rounded it. At whole pixels, the label's cap-height centre is
+  0.51px above the pill's centre and its x-height centre 0.58px below. The
+  labels are all lowercase, so their midpoint is the optical centre, and it
+  lands within 0.04px of the pill's. The glyph's box is centred exactly.
+- **The padding is 9.6px on the left and 10px on the right**, measured off the
+  ink. The glyph's ink starts 0.9px inside its box and the letters end inside
+  theirs, so the old 11.2px on the right left 0.4 to 1.7px more space there.
+  The side gaps now match within 0.64px in every state, and what is left is
+  the letters' own shapes. The merged glyph moved half a unit left, so its
+  nodes stand where the other states' do.
+- **The pill is a key, in three layers, at the author's request for depth.**
+  The base is the hue at 0.62 of its value, 3px lower than the face, so the
+  face has a side under it. The key sits in a bezel 1.6px wide, the hue at
+  0.3 of its value, with a soft drop and a hairline outline of the hue at
+  0.75. The bezel was `inverse-fill` at first, and the author wanted the
+  frame in the state's own shade.
+  The frame was first an outline 2px off the key, and the glow's dither
+  showed through the gap as an empty band, so the bezel fills it. The face has a shine down its top half,
+  a lit top edge and a shaded bottom edge, all in white and black at low
+  alpha so they read on every hue. That is the site's rule for shading a dark
+  surface.
+- **A press sinks the face and its content 2px onto the base, and nothing
+  scales.** The move is whole pixels, so the text stays sharp at rest and
+  pressed. The press was a scale at first. A click lands while a press is
+  still easing back, and `torph` measured the label then, in scaled px: it
+  held the label at 15.63px tall for the whole morph and snapped it to 16px
+  at the end, so the text drifted a pixel down and back up. A translate does
+  not change the sizes `torph` reads.
+- **The label's height is pinned with `h-auto!`.** `torph` animates the
+  height with the width, from a measured value. The label is one line, so
+  the height has nothing to animate. Checked at 1x and 2x: the ink rows of
+  the glyph and label do not change through a press and a whole morph.
 
 ## Keeping this current
 
