@@ -1636,6 +1636,21 @@ const ALL_LABS: LabMetadata[] = [
     flush: true,
     hint: "Point near it, then grab any part and drop it.",
   },
+  {
+    slug: "pr-status",
+    title: "PR Status",
+    description: [
+      "a pull request's status pill on a dark stage that walks the lifecycle on each click: draft, open, closed, reopened and merged, each in its own dithered glow.",
+      "key insight: the glow is never blended. a click sends the new hue out from the pointer in uneven patches, from seeded noise, and the glow takes it cell by cell behind a bayer-dithered front.",
+      "the glyph is one drawing in every state, so its parts move rather than swap, and the label morphs letter by letter.",
+    ],
+    createdAt: "2026-12-15",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/pr-status/glyph.ts",
+    flush: true,
+    hint: "Click the pill to move the pull request to its next state.",
+  },
 ];
 
 /**
@@ -1808,6 +1823,7 @@ export const IMPLEMENTED_LABS = [
   "knit-envelope",
   "string-button",
   "stick-figure",
+  "pr-status",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
