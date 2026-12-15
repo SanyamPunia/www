@@ -4042,6 +4042,29 @@ const LABS = {
       await wait(900);
     },
   },
+  "pr-status": {
+    // the stage is the card's own 8:5, so the clip is the whole demo
+    focus: [0, 0, 538, 336],
+    /*
+     * The hand comes to the pill and clicks it through the whole lifecycle,
+     * draft, open, closed, open and merged, landing on a different spot each
+     * time so the hue spreads from a different place, and the fifth click
+     * brings it back to draft, so the clip ends on the pill it opens on.
+     */
+    async run({ m }) {
+      await wait(700);
+      await m.move(269, 230);
+      await wait(200);
+      for (const x of [252, 282, 260, 276, 266]) {
+        await m.move(x, 168);
+        await wait(220);
+        await m.click(x, 168);
+        await wait(1150);
+      }
+      await m.move(269, 300);
+      await wait(700);
+    },
+  },
   "knit-envelope": {
     // a `wide` lab: the clip is the whole 8:5 stage
     focus: [0, 0, 864, 540],
