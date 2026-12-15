@@ -1645,7 +1645,7 @@ const ALL_LABS: LabMetadata[] = [
       "the glyph is one drawing in every state, so its parts move rather than swap, and the label morphs letter by letter.",
     ],
     createdAt: "2026-12-15",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/pr-status/glyph.ts",
     flush: true,

@@ -16180,7 +16180,7 @@ A pull request's status pill on a dark stage. Each click moves it to the next
 state: draft, open, closed, open again, merged, and back to draft. `glyph.ts`
 holds the glyph in each state, `dither.ts` the dither for the glow and its
 ripple, and `index.tsx` the pill, the glow's canvas and the frame loop. It is
-a draft.
+live.
 
 - **The stage inverts, at the author's request.** It is `inverse-bg`, so the
   glow has a ground to light. A dithered glow on `bg` has nothing to be
