@@ -671,6 +671,10 @@ const EXPERIMENTS: Record<ImplementedLab, React.ComponentType> = {
     () => import("@/components/labs/pr-status").then(ready),
     { ssr: false, loading: Placeholder },
   ),
+  "thread-toc": dynamic(
+    () => import("@/components/labs/thread-toc").then(ready),
+    { ssr: false, loading: Placeholder },
+  ),
 };
 
 /** how long the frame takes to reach the lab's own height, and the lab to fade in */

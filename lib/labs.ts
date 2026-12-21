@@ -1651,6 +1651,21 @@ const ALL_LABS: LabMetadata[] = [
     flush: true,
     hint: "Click the pill to move the pull request to its next state.",
   },
+  {
+    slug: "thread-toc",
+    title: "Thread Contents",
+    description: [
+      "a table of contents drawn as one thread running down the stage, bowed out into a single crest beside the current section.",
+      "key insight: the thread is a damped string chasing a goal shape, and picking a section moves a crest through that shape with a trough behind it, so the lift travels like a wave and overshoots on its own.",
+      "a long jump sags mid-trip, and the dot at the crest can be dragged along the thread to any section.",
+    ],
+    createdAt: "2026-12-21",
+    live: false,
+    source:
+      "https://github.com/SanyamPunia/www/blob/main/components/labs/thread-toc/thread.ts",
+    flush: true,
+    hint: "Click a section, or drag the dot up and down the thread.",
+  },
 ];
 
 /**
@@ -1824,6 +1839,7 @@ export const IMPLEMENTED_LABS = [
   "string-button",
   "stick-figure",
   "pr-status",
+  "thread-toc",
 ] as const;
 
 export type ImplementedLab = (typeof IMPLEMENTED_LABS)[number];
