@@ -4095,6 +4095,40 @@ const LABS = {
       await wait(1100);
     },
   },
+  "thread-toc": {
+    // the stage is the card's own 8:5, so the clip is the whole demo
+    focus: [0, 0, 538, 336],
+    /*
+     * The thread runs down x 199 with the five sections centred at y 60, 114,
+     * 168, 222 and 276, and the titles start at x 257. The hand clicks the
+     * wave, then the thread, then takes the dot there and drags it slowly down
+     * to the last section and lets go, and clicks the intro, so the crest ends
+     * on the section it opens on.
+     */
+    async run({ m }) {
+      await wait(700);
+      await m.move(290, 300);
+      await wait(200);
+      await m.click(290, 222);
+      await wait(1300);
+      await m.click(300, 114);
+      await wait(1300);
+      await m.move(239, 114);
+      await wait(250);
+      await m.down();
+      for (let y = 114; y <= 276; y += 3) {
+        await m.move(239, y);
+        await wait(16);
+      }
+      await wait(200);
+      await m.up();
+      await wait(1000);
+      await m.click(280, 60);
+      await wait(1300);
+      await m.move(400, 300);
+      await wait(400);
+    },
+  },
 };
 
 function crop(rect, bounds) {
