@@ -1660,7 +1660,7 @@ const ALL_LABS: LabMetadata[] = [
       "a long jump sags mid-trip, and the dot at the crest can be dragged along the thread to any section.",
     ],
     createdAt: "2026-12-21",
-    live: false,
+    live: true,
     source:
       "https://github.com/SanyamPunia/www/blob/main/components/labs/thread-toc/thread.ts",
     flush: true,

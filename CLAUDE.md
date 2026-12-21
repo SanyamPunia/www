@@ -16307,7 +16307,7 @@ A table of contents drawn as one thread running down the stage, with the
 section titles to its right. The current section's stretch of thread bows out
 toward its title, and picking another section sends that crest along the
 thread as a wave. `thread.ts` is the crest and the string, pure and DOM-free,
-and `index.tsx` the drawing, the clicks and the dot drag. It is a draft.
+and `index.tsx` the drawing, the clicks and the dot drag. It is live.
 
 - **The crest is a spring in section units and the thread is a damped string
   chasing a goal shape**, which is a raised cosine one section wide at the
