@@ -2140,7 +2140,7 @@ experiment is a directory under `components/labs/`.
   `radial-menu`, `flip-clock`, `wrapped-pattern`, `book-shelf`, `shelf-drop`,
   `crack-button`, `stem-picker`, `pixel-reveal`, `ember-burst`,
   `notice-stack`, `tide-card`, `cube-orbit`, `foil-card`, `heart-flipbook`,
-  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope`, `string-button`, `stick-figure` and `pr-status` use it. `ember-burst`, `cube-orbit` and
+  `arc-menu`, `gust-flag`, `region-comment`, `forecast-list`, `photo-stack`, `invite-flap`, `point-cloud`, `fingerprint-ink`, `weather-morph`, `bento-focus`, `sketch-book`, `ambient-card`, `highlight-wave`, `abacus`, `scratch-card`, `scribble-type`, `smooth-caret`, `voice-orb`, `scrub-number`, `dot-island`, `home-hub`, `text-reveal`, `drop-zone`, `hold-confirm`, `swipe-row`, `pull-refresh`, `reading-depth`, `wheel-picker`, `volume-slider`, `zoom-dial`, `zipper-pouch`, `tear-calendar`, `overengineered-button`, `plucked-strings`, `bubble-wrap`, `sheet-detents`, `haptic-menu`, `omnibox`, `find-bar`, `reader-mode`, `swipe-back`, `condensation`, `morphing-toolbar`, `live-activities`, `specimen-stack`, `notification-stack`, `squash-sphere`, `scrub-chart`, `card-pack`, `scroll-disintegrate`, `dither-input`, `paint-mixer`, `dither-morph`, `knit-envelope`, `string-button`, `stick-figure`, `pr-status` and `thread-toc` use it. `ember-burst`, `cube-orbit` and
   `heart-flipbook` are the three entries where `flush` governs part of the
   frame rather than all of it: the stage runs to all four of its edges and the
   strip beneath carries its own padding, since a range track or a row of pills running into a hairline is not
@@ -16300,6 +16300,46 @@ live.
   height with the width, from a measured value. The label is one line, so
   the height has nothing to animate. Checked at 1x and 2x: the ink rows of
   the glyph and label do not change through a press and a whole morph.
+
+### `thread-toc`
+
+A table of contents drawn as one thread running down the stage, with the
+section titles to its right. The current section's stretch of thread bows out
+toward its title, and picking another section sends that crest along the
+thread as a wave. `thread.ts` is the crest and the string, pure and DOM-free,
+and `index.tsx` the drawing, the clicks and the dot drag. It is a draft.
+
+- **The crest is a spring in section units and the thread is a damped string
+  chasing a goal shape**, which is a raised cosine one section wide at the
+  crest. A moving crest sags at the middle of its trip and drags a trough
+  behind it whose depth follows its speed, so a pick reads as a wave passing
+  rather than a bump sliding. One fixed 720Hz step runs both.
+- **Tension over pull is the string's smoothing length, about 15px.** At 49px
+  every curve straightened into a tent, and at a damping ratio near 0.17 the
+  crest leaving a section overshot far below the line. `DRAG` is 27.
+- **The thread is flat apart from the crest**, at the author's request. A
+  shallow curve per section and a knot at each boundary came first and read as
+  too many segments.
+- **The highlight is a beam, not a clip.** The dark copy of the thread is
+  masked by a gradient centred on the crest that fades out over about a
+  section either side, so the ink eases into the grey. The two strokes are the
+  same width, or the fade would show a step.
+- **The dot at the crest can be dragged along the thread.** A drag slides the
+  crest with no trip to sag over, the current title follows the nearest
+  section, and a release settles on the section under the hand, read off the
+  crest's target rather than its position, which still trails the hand. It is
+  hit tested in JS, since the dot is drawn in the SVG, and a non-passive
+  `touchstart` keeps a finger on it from scrolling the page. `cursor-grab`
+  over it, one more place the shared `cursor-pointer` rule is off.
+- **A pluck, a pointer push, an echo layer and a hover swell were built and
+  taken out**, at the author's request, as more than the demo needed. A push
+  that grew with how near the pointer was also moved the thread out from
+  under a hand reaching for it.
+- The titles are buttons, one tab stop, and the arrow keys step them. Reduced
+  motion lands every move in one step. The loop stops when the thread has
+  settled.
+- It is `flush`, `aspect-8/5` with a `min-h-78` floor, on `fill` with its own
+  inset ring, and scopes no hue.
 
 ## Keeping this current
 
