@@ -90,6 +90,7 @@ token here first.
 | `accent` | `#3b82f6` | logo mark and `browser-toolbar`'s star and load line, never text or links |
 | `danger` | `#b84a41` | invalid input, see below |
 | `success` | `#2d7a53` | a task the reader completed, see below |
+| `confetti-*` | five pastels | the site cursor's click burst only, see Site cursor |
 | `selection` | `#34d399` | text selection highlight, see below |
 | `link-work` | `#2f6f6a` | the home page's `/work` link, see Inline links |
 | `link-blogs` | `#4a5b96` | the home page's `/blog` link |
@@ -724,6 +725,40 @@ and 2097 characters of visible text.
   anywhere in the repo, one third-party script, self-hosted fonts, local favicon
   copies, and the album art as the one image a browser fetches from another
   origin. Anything that changes on that list changes the page.
+
+## Site cursor
+
+`components/ui/site-cursor.tsx`, mounted once in the root layout, draws an arrow
+in place of the system cursor and throws eight confetti pixels on a click.
+
+- **It only draws where the page left the cursor to it.** A `base`-layer rule
+  in `globals.css` sets `cursor: none` at zero specificity behind a
+  `data-site-cursor` flag on `<html>`, so anything that declares a cursor still
+  wins: a utility, the `data-dragging`, `data-mascot` and `data-scrub` rules,
+  an inline style. The component reads the computed cursor under the pointer
+  each frame and draws only on `none`. Over a grab handle, a text field or a
+  resize scrub the native cursor shows instead.
+- **`cursor-pointer`, `cursor-default` and `cursor-auto` are handed back to
+  it** by a later rule in the `utilities` layer, since they only ever ask for an
+  arrow or a hand. The arrow stands in for both, links included.
+- **A lab that draws its own pointer keeps it.** Anything inside a
+  `.cursor-none` element counts as not ours, which covers `custom-cursor`,
+  `tether-button` and `condensation` without touching them.
+- **`the-cursor-forgets-you-are-dragging` turns it off**, through `OFF_ROUTES`,
+  since its demos print the computed cursor.
+- **It keeps tracking through a page transition.** It carries its own
+  `view-transition-name` with no animation on its group, so the browser moves
+  it to the live position every frame instead of freezing it in the page
+  snapshot. That needs a real box: the wrapper is the arrow's 20 by 22, since a
+  0px element captured as nothing. The cursor rule names `html` itself because
+  the pointer lands there while the snapshot is up.
+- **It stays off under `navigator.webdriver`**, so the preview recorder and the
+  OG renderer capture no cursor.
+- **It does not scale on press**, for the Local overrides reason: a 20px arrow
+  is under that rule's size floor.
+- **No burst on controls** (links, buttons, inputs, menu items), over a
+  selection or under reduced motion. The pixels are the five `confetti-*`
+  tokens, which nothing else may use.
 
 ## Page transitions
 

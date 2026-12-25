@@ -66,6 +66,19 @@
   --color-success: #2d7a53;
 
   /*
+   * The pop of pixels a click throws from the site cursor,
+   * `components/ui/site-cursor.tsx`. Decoration that lasts under half a second
+   * and never sits behind text, so it does not reopen "no accent colour on
+   * text or links". Soft pastels, so a burst reads as a small treat on a white
+   * page rather than as a signal. Nothing else may reach for these.
+   */
+  --color-confetti-rose: #ec8fb0;
+  --color-confetti-amber: #efb45c;
+  --color-confetti-mint: #74c2a1;
+  --color-confetti-lilac: #a596d8;
+  --color-confetti-sky: #82b5e0;
+
+  /*
    * A dark ground, for the one case a light surface cannot serve: an asset
    * that is white on transparent and vanishes on `bg`. These are the previous
    * dark build's values, so the two versions of the site stay recognisably
@@ -581,6 +594,26 @@ html[data-scrub="true"] * {
 }
 
 /*
+ * The site cursor through a page transition. The browser lays its snapshot of
+ * the page over everything, so a cursor painted into that snapshot freezes
+ * where it was and fades with the page. Its own name lifts it out of the
+ * snapshot. With no animation on its group the browser moves the group to the
+ * element's live position every frame, so the arrow keeps tracking the mouse
+ * through the crossfade, and the old copy is dropped so there is never a
+ * second arrow fading out.
+ *
+ * The pointer lands on `<html>` itself while the snapshot is up, which is why
+ * the cursor rule above names `html` as well as everything inside it.
+ */
+::view-transition-group(site-cursor),
+::view-transition-new(site-cursor) {
+  animation: none;
+}
+::view-transition-old(site-cursor) {
+  display: none;
+}
+
+/*
  * MotionConfig cannot reach view-transition pseudo-elements, so they opt out
  * here. Scoped to those pseudo-elements, so this is not the blanket reset the
  * shared rules ban.
@@ -827,5 +860,38 @@ html[data-scrub="true"] * {
   to {
     transform: scale(1.4);
     opacity: 0;
+  }
+}
+
+/*
+ * The site cursor, `components/ui/site-cursor.tsx`. The component sets the
+ * flag on the first mouse move and clears it whenever its arrow goes away, so
+ * the native cursor is only hidden while the drawn one can be seen.
+ *
+ * The rule sits in `base` at zero specificity, so every cursor anything else
+ * declares still wins: a Tailwind utility, the `data-dragging` and
+ * `data-scrub` rules above, an inline style. The component reads the computed
+ * value, and `none` is its cue to draw. Text fields are left out so they keep
+ * the I-beam.
+ */
+@layer base {
+  html[data-site-cursor="on"],
+  html[data-site-cursor="on"]
+    :where(*:not(input, textarea, [contenteditable="true"])) {
+    cursor: none;
+  }
+}
+
+/*
+ * The three utilities that only ever ask for an arrow or a hand. The drawn
+ * arrow stands in for both, as the system cursor does on the sites this one
+ * is modelled on, so these hand the choice back to it. Later in the same
+ * layer and equal in specificity, so this wins over the utility and loses to
+ * every unlayered page rule.
+ */
+@layer utilities {
+  :where(html[data-site-cursor="on"])
+    :is(.cursor-pointer, .cursor-default, .cursor-auto) {
+    cursor: none;
   }
 }

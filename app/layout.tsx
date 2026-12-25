@@ -3,6 +3,7 @@ import Script from "next/script";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { Toaster } from "@/components/providers/toaster";
 import { SelectionPins } from "@/components/ui/selection-pins";
+import { SiteCursor } from "@/components/ui/site-cursor";
 import { SITE_URL } from "@/lib/constants";
 import { DESCRIPTION } from "@/lib/site";
 import { inter } from "./fonts";
@@ -78,6 +79,9 @@ export default function RootLayout({
         {/* here rather than in the home page, since the listener has to
             clear the carets on a navigation away. It draws on "/" only */}
         <SelectionPins />
+        {/* mounted once, since it has to step aside on one route and come
+            back on the next */}
+        <SiteCursor />
         {/*
          * Analytics. The tracker hooks `history.pushState` and `popstate`
          * itself, so App Router navigations are counted with nothing wired up
