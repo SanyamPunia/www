@@ -121,8 +121,6 @@ const about: StaticPage = {
             " gives a Radix or Base UI component its enter and exit animation from one attribute and ships no JavaScript to the browser. ",
             { text: "Morphrig", href: links.morphrig },
             " is a ten-part explainer on how icon morphing works. ",
-            { text: "envt", href: links.envt },
-            " validates client-side environment variables at runtime, and ",
             { text: "unique-forge", href: links.uniqueForge },
             " is a typed alternative to nanoid.",
           ],

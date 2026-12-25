@@ -104,13 +104,6 @@ const projects: Project[] = [
     href: "https://www.npmjs.com/package/unique-forge",
   },
   {
-    title: "envt",
-    slug: "envt",
-    image: "/projects/envt.webp",
-    category: "package",
-    href: "https://www.npmjs.com/package/envt",
-  },
-  {
     title: "rbac-ui",
     slug: "rbac-ui",
     image: "/projects/rbacui.webp",
