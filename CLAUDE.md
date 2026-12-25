@@ -760,6 +760,11 @@ in place of the system cursor and throws eight confetti pixels on a click.
   selection or under reduced motion. The pixels are the five `confetti-*`
   tokens, which nothing else may use.
 
+`BackLink` to `/` folds its arrow into a house on hover and focus. The two
+shapes are the same commands in the same order, so Motion tweens the `d`
+string, which works in Safari where a CSS `d` transition does not. Back links
+to an index keep the arrow.
+
 ## Page transitions
 
 A crossfade between routes, via React's `<ViewTransition>`.
