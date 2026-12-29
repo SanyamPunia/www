@@ -79,6 +79,21 @@
   --color-confetti-sky: #82b5e0;
 
   /*
+   * The crayon cut-out pieces in the home page's margins,
+   * `components/home/crayon-garden.tsx`. Warm against cool, one dark, one
+   * light, after the crayon cut-out style. Artwork that never sits behind
+   * text, so it does not reopen "no accent colour on text or links".
+   * Nothing else may reach for these.
+   */
+  --color-crayon-sun: #f1a91f;
+  --color-crayon-flame: #ef6a12;
+  --color-crayon-red: #d63e28;
+  --color-crayon-cream: #f3d27a;
+  --color-crayon-green: #1f9a4b;
+  --color-crayon-teal: #4dbea6;
+  --color-crayon-ink: #2a2622;
+
+  /*
    * A dark ground, for the one case a light surface cannot serve: an asset
    * that is white on transparent and vanishes on `bg`. These are the previous
    * dark build's values, so the two versions of the site stay recognisably
@@ -893,5 +908,26 @@ html[data-scrub="true"] * {
   :where(html[data-site-cursor="on"])
     :is(.cursor-pointer, .cursor-default, .cursor-auto) {
     cursor: none;
+  }
+}
+
+/*
+ * The home page's crayon pieces, `components/home/crayon-garden.tsx`. Four
+ * held poses, stepped rather than eased, so the piece jumps between them the
+ * way a cut-out shot frame by frame does. The torn edge changes on the same
+ * beat, through the filter's seed in the component.
+ */
+@keyframes crayon-boil {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(0.5px, -0.5px) rotate(0.6deg);
+  }
+  50% {
+    transform: translate(-0.5px, 0) rotate(-0.4deg);
+  }
+  75% {
+    transform: translate(0, 0.5px) rotate(0.3deg);
   }
 }

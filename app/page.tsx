@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Avatar } from "@/components/home/avatar";
+import { CrayonGarden } from "@/components/home/crayon-garden";
 import { MascotRule } from "@/components/home/mascot";
 import { SiteFooter } from "@/components/home/site-footer";
 import { DiaText } from "@/components/ui/dia-text";
@@ -98,6 +99,7 @@ for (const paragraph of paragraphs) {
 export default function Page() {
   return (
     <PageTransition>
+      <CrayonGarden />
       <PageShell>
         <JsonLd schema={homeSchema()} />
 
