@@ -91,6 +91,7 @@ token here first.
 | `danger` | `#b84a41` | invalid input, see below |
 | `success` | `#2d7a53` | a task the reader completed, see below |
 | `confetti-*` | five pastels | the site cursor's click burst only, see Site cursor |
+| `crayon-*` | seven crayon hues | the home page's crayon cut-out pieces only, see Crayon garden |
 | `selection` | `#34d399` | text selection highlight, see below |
 | `link-work` | `#2f6f6a` | the home page's `/work` link, see Inline links |
 | `link-blogs` | `#4a5b96` | the home page's `/blog` link |
@@ -725,6 +726,53 @@ and 2097 characters of visible text.
   anywhere in the repo, one third-party script, self-hosted fonts, local favicon
   copies, and the album art as the one image a browser fetches from another
   origin. Anything that changes on that list changes the page.
+
+## Crayon garden
+
+`components/home/crayon-garden.tsx` draws two crayon cut-out pieces in the
+home page's side margins: a sun at the top right and a sunflower at the bottom
+left. A stack of stones at the bottom right was removed at the author's
+request. The style
+follows sujin.tech/prompts/crayon-cutout: flat wonky shapes, torn edges, a
+second colour that slips out on one side, short ticks, and clean circles in
+the flower's centre. No gradients, shadows, thin outlines or see-through fills.
+
+- **The geometry is seeded, in `lib/crayon.ts`.** `Math.random` would draw a
+  different path on the server and the client and break hydration.
+- **The torn edge is an SVG displacement filter**, one per piece, with an id
+  from `useId`. The wonky outline comes from the generator, the raggedness from
+  the filter.
+- **Nothing drawn touches the text.** Every position is anchored to the column
+  edge, `16.8rem` out from the centre (`CONTENT_HALF_REM`), and the layer is
+  hidden below 1240px, where the margins cannot hold a piece clear of the column.
+- **The motion starts after the page's reveal settles.** The sun drops in and
+  overshoots, and the sunflower grows up from the bottom edge. All of it is transforms, so `MotionProvider` skips it
+  under reduced motion. The sun stays hidden until its drop starts. It waits
+  over a second at its start position, and on a short window that position was
+  on screen, so it hung at the top of the empty page on every reload.
+- The layer is `fixed`, `aria-hidden` and `pointer-events-none`, **except for
+  the painted shapes**, which take the pointer back so each piece can answer a
+  hover. Hit testing is on the shapes, never the box, so the empty part of a
+  tall box does not trigger it.
+- **Hover is one spring move per piece, in the style's own motion types.** The
+  sun fans a ring of torn rays out from behind its body and turns. The
+  sunflower's petals bloom outward and spin, its seeds counter-rotate, and the
+  whole plant leans from its base, all of it small (5% bloom, 10 degrees of
+  spin, a 1.5 degree lean), since the first, larger version was too much.
+  State is
+  `useHot()`, a boolean per piece set from `pointerenter` and `pointerleave` on
+  its `<svg>`. A CSS `group-hover` nudge came first and was too small to read.
+- **Only the sun boils, and only a little, at the author's request.** Four
+  held frames, 0.15s each, half a pixel and under a degree: `crayon-boil` in
+  `globals.css` steps the pose with `steps(1,end)`, and a discrete SMIL
+  `<animate>` on the filter's `seed` redraws the tear on the same beat. A
+  stronger boil on the sun and the sunflower together was too much. The CSS half
+  is `motion-safe:`, and `useBoilPause` calls `pauseAnimations()` on the SVG
+  under reduced motion, since SMIL ignores the media query.
+- **The pieces are small and sit far out in the margin, at the author's
+  request.** At full size they read as too prominent next to the prose. A pale
+  palette was tried and rejected, since the saturated hues are the part that
+  works. Quiet them by size and distance, never by opacity or paler colour.
 
 ## Site cursor
 
