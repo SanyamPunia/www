@@ -125,8 +125,9 @@ export function SiteCursor() {
         event.metaKey ||
         event.defaultPrevented ||
         !ours(el) ||
-        el?.closest(NO_BURST) ||
-        !(getSelection()?.isCollapsed ?? true)
+        // No selection check: a double or triple click selects text, and the
+        // guard then swallowed every burst after it.
+        el?.closest(NO_BURST)
       ) {
         return;
       }

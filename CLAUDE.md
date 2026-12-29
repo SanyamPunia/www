@@ -756,9 +756,12 @@ in place of the system cursor and throws eight confetti pixels on a click.
   OG renderer capture no cursor.
 - **It does not scale on press**, for the Local overrides reason: a 20px arrow
   is under that rule's size floor.
-- **No burst on controls** (links, buttons, inputs, menu items), over a
-  selection or under reduced motion. The pixels are the five `confetti-*`
-  tokens, which nothing else may use.
+- **No burst on controls** (links, buttons, inputs, menu items) or under
+  reduced motion. The pixels are the five `confetti-*` tokens, which nothing
+  else may use.
+- **A selection does not block a burst.** The guard used to skip any press
+  while text was selected, and a double or triple click selects text, so every
+  click after the second showed nothing.
 
 `BackLink` to `/` folds its arrow into a house on hover and focus. The two
 shapes are the same commands in the same order, so Motion tweens the `d`
