@@ -288,81 +288,108 @@ function Sunflower() {
   const edge = useId();
   const [hot, hover] = useHot();
   return (
-    <motion.svg
-      viewBox="0 0 300 660"
-      className={cn("size-full overflow-visible", HIT)}
-      aria-hidden="true"
-      style={{ transformOrigin: "50% 100%" }}
-      initial={false}
-      animate={{ rotate: hot ? -1.5 : 0 }}
-      transition={HOT}
-      {...hover}
-    >
-      <defs>
-        <TornEdge id={edge} />
-      </defs>
-      <g filter={`url(#${edge})`}>
-        <path d={flower.stemUnder} className="fill-crayon-teal" />
-        <path d={flower.stem} className="fill-crayon-green" />
-        <Ticks
-          marks={flower.stemTicks}
-          width={4}
-          className="stroke-crayon-ink"
-        />
-        <path d={flower.leafRightUnder} className="fill-crayon-green" />
-        <path d={flower.leafRight} className="fill-crayon-teal" />
-        <Ticks
-          marks={flower.leafRightTicks}
-          width={5}
-          className="stroke-crayon-green"
-        />
-        <path d={flower.leafLeftUnder} className="fill-crayon-teal" />
-        <path d={flower.leafLeft} className="fill-crayon-green" />
-        <Ticks
-          marks={flower.leafLeftTicks}
-          width={5}
-          className="stroke-crayon-cream"
-        />
-        <motion.g
-          initial={false}
-          animate={hot ? { scale: 1.05, rotate: 10 } : { scale: 1, rotate: 0 }}
-          transition={HOT}
-        >
-          {flower.petals.map((p) => (
-            <path key={p.under} d={p.under} className="fill-crayon-red" />
-          ))}
-          {flower.petals.map((p) => (
-            <g key={p.body}>
-              <path d={p.body} className="fill-crayon-sun" />
-              <Ticks marks={p.vein} width={4} className="stroke-crayon-cream" />
-            </g>
-          ))}
-        </motion.g>
-        <motion.path
-          d={flower.disc}
-          className="fill-crayon-ink"
-          initial={false}
-          animate={{ scale: hot ? 1.03 : 1 }}
-          transition={HOT}
-        />
-      </g>
-      {/* clean on purpose, so the torn parts around them read rougher */}
-      <motion.g
+    <>
+      <motion.svg
+        viewBox="0 0 300 660"
+        className="size-full overflow-visible"
+        aria-hidden="true"
+        style={{ transformOrigin: "50% 100%" }}
         initial={false}
-        animate={hot ? { scale: 1.03, rotate: -15 } : { scale: 1, rotate: 0 }}
+        animate={{ rotate: hot ? -1.5 : 0 }}
         transition={HOT}
       >
-        {flower.seeds.map((s) => (
-          <circle
-            key={`${s.cx}-${s.cy}`}
-            cx={s.cx}
-            cy={s.cy}
-            r={4.6}
-            className={s.tone}
+        <defs>
+          <TornEdge id={edge} />
+        </defs>
+        <g filter={`url(#${edge})`}>
+          <path d={flower.stemUnder} className="fill-crayon-teal" />
+          <path d={flower.stem} className="fill-crayon-green" />
+          <Ticks
+            marks={flower.stemTicks}
+            width={4}
+            className="stroke-crayon-ink"
           />
+          <path d={flower.leafRightUnder} className="fill-crayon-green" />
+          <path d={flower.leafRight} className="fill-crayon-teal" />
+          <Ticks
+            marks={flower.leafRightTicks}
+            width={5}
+            className="stroke-crayon-green"
+          />
+          <path d={flower.leafLeftUnder} className="fill-crayon-teal" />
+          <path d={flower.leafLeft} className="fill-crayon-green" />
+          <Ticks
+            marks={flower.leafLeftTicks}
+            width={5}
+            className="stroke-crayon-cream"
+          />
+          <motion.g
+            initial={false}
+            animate={
+              hot ? { scale: 1.05, rotate: 10 } : { scale: 1, rotate: 0 }
+            }
+            transition={HOT}
+          >
+            {flower.petals.map((p) => (
+              <path key={p.under} d={p.under} className="fill-crayon-red" />
+            ))}
+            {flower.petals.map((p) => (
+              <g key={p.body}>
+                <path d={p.body} className="fill-crayon-sun" />
+                <Ticks
+                  marks={p.vein}
+                  width={4}
+                  className="stroke-crayon-cream"
+                />
+              </g>
+            ))}
+          </motion.g>
+          <motion.path
+            d={flower.disc}
+            className="fill-crayon-ink"
+            initial={false}
+            animate={{ scale: hot ? 1.03 : 1 }}
+            transition={HOT}
+          />
+        </g>
+        {/* clean on purpose, so the torn parts around them read rougher */}
+        <motion.g
+          initial={false}
+          animate={hot ? { scale: 1.03, rotate: -15 } : { scale: 1, rotate: 0 }}
+          transition={HOT}
+        >
+          {flower.seeds.map((s) => (
+            <circle
+              key={`${s.cx}-${s.cy}`}
+              cx={s.cx}
+              cy={s.cy}
+              r={4.6}
+              className={s.tone}
+            />
+          ))}
+        </motion.g>
+      </motion.svg>
+      {/*
+       * The hover target is a still copy of the outline. The drawing turns
+       * and grows on hover, so hit-testing the drawing itself let a petal's
+       * edge slide out from under the pointer, which ended the hover, which
+       * slid it back, on repeat.
+       */}
+      <svg
+        viewBox="0 0 300 660"
+        className="absolute inset-0 size-full overflow-visible fill-transparent [&_path]:pointer-events-auto"
+        aria-hidden="true"
+        {...hover}
+      >
+        <path d={flower.stem} />
+        <path d={flower.leafRightUnder} />
+        <path d={flower.leafLeftUnder} />
+        {flower.petals.map((p) => (
+          <path key={p.under} d={p.under} />
         ))}
-      </motion.g>
-    </motion.svg>
+        <path d={flower.disc} />
+      </svg>
+    </>
   );
 }
 
