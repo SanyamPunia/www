@@ -15355,6 +15355,24 @@ variant. It is live.
   the portrait makes. It is 48px tall.
 - **Its loop runs while the page is open**, since it breathes and the pen boils
   at rest.
+- **While a song is playing, its rest state is a small dance.** `Act.dance`
+  is the weight, and `stand` in `ragdoll.ts` applies it: the hips dip once a
+  beat and swing across the feet once every two, the shoulders lean back over
+  the feet, the head rocks and the hands pump in turn. The feet stay planted.
+  - **The signal is `components/home/song-playing.ts`**, a module store that
+    `NowPlayingDisc` writes from its own poll and `MascotRule` reads, so the
+    route is polled once and the two cannot disagree.
+  - **The beat is fixed at about 104 a minute.** The page knows that a song is
+    playing and not its tempo.
+  - **The amounts are sized for the mascot**, where a unit is a third of a
+    pixel: a 1.5px dip, 2px of hip swing and 3px of hand travel. At the walk's
+    own amounts the dance was under a pixel and did not show.
+  - **A dancing figure does not sit, sleep, walk or shift its weight.** It
+    still looks around and scratches its head, less often. A walk hid the
+    dance, since the dance gives way to one, and it picked a walk two times in
+    five.
+  - Attention halves the dance, and reduced motion drops it. The lab's figure
+    never dances.
 
 #### Reduced motion
 

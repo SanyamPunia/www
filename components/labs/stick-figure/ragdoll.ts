@@ -128,6 +128,8 @@ export interface Act {
   walk: number;
   walkPhase: number;
   walkDir: number;
+  /** dancing on the spot to a song, 0 to 1 */
+  dance: number;
 }
 
 export const REST_ACT: Act = {
@@ -145,7 +147,16 @@ export const REST_ACT: Act = {
   walk: 0,
   walkPhase: 0,
   walkDir: 1,
+  dance: 0,
 };
+
+/**
+ * The dance's beat (rad/s), about 104 a minute. The page knows that a song is
+ * playing and not its tempo, so this is one easy pace that sits under most
+ * songs. It is also well under the pose spring's own 22.8 rad/s, so the body
+ * follows the beat instead of ringing on it.
+ */
+const BEAT = 10.9;
 
 export interface Rig {
   u: number;
@@ -278,18 +289,27 @@ function stand(
   const breathe = still ? 0 : Math.sin(time * 2.1);
   const sway = still ? 0 : Math.sin(time * 0.9) * 0.02;
   const leg = (LEN.thigh + LEN.shin) * u;
-  const px = anchor;
+  // a dance is small and stays on the spot, sized for the mascot, where a unit
+  // is a third of a pixel: the hips dip once a beat and swing
+  // across the feet once every two, and it gives way to a walk or to attention
+  const dn = still ? 0 : act.dance * (1 - wk) * (1 - 0.5 * a);
+  const dip = dn * (0.5 - 0.5 * Math.cos(time * BEAT));
+  const swing2 = dn * Math.sin(time * BEAT * 0.5);
+  const px = anchor + swing2 * 6.5 * u;
   // the pelvis sits a touch under a straight leg, so the knees keep a bend
   // a walk bobs the hips, highest as a leg passes under them, and leans into the step
   const py =
     g -
     leg * 0.96 +
-    breathe * 0.5 * u -
+    breathe * 0.5 * u +
+    dip * 5 * u -
     wk * Math.abs(Math.cos(act.walkPhase)) * 1.8 * u;
   const lean =
     sway +
     a * clamp((look.x - px) / (r.w * 0.5), -1, 1) * 0.18 +
-    wk * dir * 0.07;
+    wk * dir * 0.07 -
+    // the shoulders stay over the feet while the hips swing out
+    swing2 * 0.1;
   const s: Spec = {
     px,
     py,
@@ -302,7 +322,9 @@ function stand(
   s.tilt =
     lean +
     a * clamp((look.x - n.x) / (110 * u), -1, 1) * 0.38 +
-    (still ? 0 : Math.sin(time * 1.3 + 1) * 0.02);
+    (still ? 0 : Math.sin(time * 1.3 + 1) * 0.02) +
+    // the head rocks a little behind the hips
+    dn * Math.sin(time * BEAT * 0.5 - 0.7) * 0.22;
   const sx = Math.sin(lean);
   const sy = -Math.cos(lean);
   const arm = (LEN.upper + LEN.fore) * u;
@@ -318,7 +340,11 @@ function stand(
       swing -
       sx * arm * 0.93 -
       wk * Math.sin(ph) * 9 * u * dir;
-    let hy = n.y - sy * arm * 0.93;
+    // the hands pump in turn, one up on each beat
+    let hy =
+      n.y -
+      sy * arm * 0.93 -
+      dn * (0.5 + 0.5 * side * Math.sin(time * BEAT * 0.5)) * 11 * u;
     const dist = Math.hypot(look.x - n.x, look.y - n.y);
     const reach =
       a *

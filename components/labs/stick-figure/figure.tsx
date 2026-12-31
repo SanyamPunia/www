@@ -147,6 +147,8 @@ type FigureProps =
       slab: RefObject<HTMLElement | null>;
       /** false until it is time to draw itself in */
       show: boolean;
+      /** a song is playing, so at rest it dances and does not sit down */
+      dance: boolean;
     };
 
 /** how long the mascot takes to draw itself in (s) */
@@ -164,6 +166,8 @@ export function Figure(props: FigureProps) {
   const mascot = props.variant === "mascot";
   const slabEl = props.variant === "mascot" ? props.slab : null;
   const show = props.variant === "mascot" ? props.show : true;
+  const danceRef = useRef(false);
+  danceRef.current = props.variant === "mascot" && props.dance;
   const reduced = useReducedMotion() ?? false;
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
@@ -743,6 +747,12 @@ export function Figure(props: FigureProps) {
     fl.t = Math.max(0, fl.t - dt);
     A.flinch = fl.t > 0 ? fl.dir * 0.3 * envelope(0.4 - fl.t, 0.4) : 0;
 
+    // with a song on it dances where it stands, and stays on its feet
+    const dancing = danceRef.current && !still;
+    A.dance +=
+      ((dancing && mode.current === "stand" ? 1 : 0) - A.dance) *
+      approach(0.45, dt);
+
     // left alone it fidgets, then sits, then sleeps; attention wakes it
     const I = idle.current;
     if (!alone) I.t = 0;
@@ -754,9 +764,11 @@ export function Figure(props: FigureProps) {
         !gesture.current &&
         clock.current > I.next
       ) {
-        const pick = (["look", "scratch", "shift", "walk", "walk"] as const)[
-          Math.floor(Math.random() * 5)
-        ];
+        // a dance keeps its spot, so it does not walk off or shift its weight
+        const picks = dancing
+          ? (["look", "scratch"] as const)
+          : (["look", "scratch", "shift", "walk", "walk"] as const);
+        const pick = picks[Math.floor(Math.random() * picks.length)];
         if (pick === "walk") {
           // somewhere along its surface, turning back if that way runs out
           const [lo, hi] = range(r);
@@ -767,11 +779,11 @@ export function Figure(props: FigureProps) {
           walkTo.current = clamp(dest, lo, hi);
         }
         begin(pick);
-        I.next = clock.current + 3 + Math.random() * 3;
+        I.next = clock.current + (dancing ? 7 : 3) + Math.random() * 3;
       }
-      if (I.t > IDLE.sit) G.sit = 1;
-      if (I.t > IDLE.sleep) G.droop = 1;
-      if (!alone && (G.sit || A.sit > 0.2)) {
+      if (I.t > IDLE.sit && !dancing) G.sit = 1;
+      if (I.t > IDLE.sleep && !dancing) G.droop = 1;
+      if ((!alone || dancing) && (G.sit || A.sit > 0.2)) {
         if (A.droop > 0.4) begin("wake");
         G.sit = 0;
         G.droop = 0;

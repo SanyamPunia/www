@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { useSongPlaying } from "@/components/home/song-playing";
 
 /*
  * The stick figure from the lab, small, living on the home page. It is the same
@@ -37,6 +38,7 @@ export function MascotRule() {
   const reduced = useReducedMotion() ?? false;
   const [room, setRoom] = useState(false);
   const [show, setShow] = useState(false);
+  const dance = useSongPlaying();
 
   useEffect(() => {
     const make = window.setTimeout(() => setRoom(true), ARRIVE);
@@ -60,7 +62,7 @@ export function MascotRule() {
         }
       />
       <hr ref={rule} className="border-stroke" />
-      <Figure variant="mascot" slab={rule} show={show} />
+      <Figure variant="mascot" slab={rule} show={show} dance={dance} />
     </>
   );
 }

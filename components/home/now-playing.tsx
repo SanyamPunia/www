@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { setSongPlaying } from "@/components/home/song-playing";
 import { Spotify } from "@/components/icons/spotify";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import type { NowPlaying as NowPlayingData } from "@/lib/spotify";
@@ -119,6 +120,12 @@ export function NowPlayingDisc() {
       clearInterval(timer);
     };
   }, [reducedMotion]);
+
+  // the mascot dances to this. See `song-playing.ts`.
+  useEffect(() => {
+    setSongPlaying(playing);
+    return () => setSongPlaying(false);
+  }, [playing]);
 
   if (!track?.albumArt || !track.title) return null;
 
