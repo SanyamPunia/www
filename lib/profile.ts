@@ -48,6 +48,7 @@ Sanyam Punia is a full-stack web developer from Bangalore, India.
 
 ### Packages and projects
 
+- **poofy**: Small canvas effects for pointer interactions: confetti, ripple, sparkle and seven more, on click, press, drag, hold or scroll. Plain JavaScript or React. Installed through the shadcn CLI, so the source lives in your repo.
 - **bobine**: Drop-in video and audio players for React. Swap a video element for VideoPlayer and keep every native prop. Installed through the shadcn CLI, so the source lives in your repo.
 - **easeful**: Enter and exit animations for components that already have open and closed state. One attribute, and no JavaScript in the browser. Radix UI, Base UI and the native dialog and popover elements.
 - **Morphrig**: How icon morphing works, in ten parts, ending with enough to go and build it yourself.

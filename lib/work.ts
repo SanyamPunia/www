@@ -76,6 +76,13 @@ const companies: Company[] = [
 
 const projects: Project[] = [
   {
+    title: "poofy",
+    slug: "poofy",
+    image: "/projects/poofy.webp",
+    category: "package",
+    href: "https://poofy.sanyam.sh",
+  },
+  {
     title: "morphrig",
     slug: "morphrig",
     image: "/projects/morphrig.webp",
