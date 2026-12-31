@@ -779,6 +779,19 @@ the flower's centre. No gradients, shadows, thin outlines or see-through fills.
 `components/ui/site-cursor.tsx`, mounted once in the root layout, draws an arrow
 in place of the system cursor and throws eight confetti pixels on a click.
 
+- **The confetti is poofy, vendored in `lib/poofy/`.** poofy is the author's
+  own library, https://poofy.sanyam.sh, and it is not on npm: its shadcn
+  registry copies the source into the repo. This repo has no `components.json`
+  and the shadcn CLI stops at a prompt without one, so the files were installed
+  in a scratch project and copied in, then formatted with Biome. To update,
+  repeat that with `https://poofy.sanyam.sh/r/confetti.json`. Only the core and
+  the confetti effect are present.
+  - **The trigger is `down`, not `click`.** poofy's `click` plays only the
+    first click of a quick run, and the burst here answers every press.
+  - **`skip: { selection: false }`**, for the reason in the last bullet below.
+  - poofy draws on one canvas it adds to `<body>` as a popover, so the pixels
+    paint above the arrow, where the old layer sat one z-index under it.
+
 - **It only draws where the page left the cursor to it.** A `base`-layer rule
   in `globals.css` sets `cursor: none` at zero specificity behind a
   `data-site-cursor` flag on `<html>`, so anything that declares a cursor still
@@ -804,8 +817,8 @@ in place of the system cursor and throws eight confetti pixels on a click.
   OG renderer capture no cursor.
 - **It does not scale on press**, for the Local overrides reason: a 20px arrow
   is under that rule's size floor.
-- **No burst on controls** (links, buttons, inputs, menu items) or under
-  reduced motion. The pixels are the five `confetti-*` tokens, which nothing
+- **No burst on controls**, through poofy's `CONTROLS` selector in the
+  binding's `filter`, or under reduced motion, which poofy skips itself. The pixels are the five `confetti-*` tokens, which nothing
   else may use.
 - **A selection does not block a burst.** The guard used to skip any press
   while text was selected, and a double or triple click selects text, so every

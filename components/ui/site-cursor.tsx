@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { CONTROLS, poofy } from "@/lib/poofy";
+import { confetti } from "@/lib/poofy/effects/confetti";
 
 /**
  * Routes that keep the native cursor everywhere. The demos in this post read
@@ -17,18 +19,8 @@ const PIXEL_COLORS = [
   "var(--color-confetti-lilac)",
   "var(--color-confetti-sky)",
 ];
-const PIXELS_PER_BURST = 8;
-/** Oldest pixels are dropped past this, so fast clicking cannot pile up nodes. */
+/** Live pixels this binding may hold. Its oldest go first, so fast clicking cannot pile up. */
 const MAX_PIXELS = 48;
-
-/** Controls keep their own press feedback, so a click on one emits nothing. */
-const NO_BURST =
-  'a, button, input, label, select, summary, textarea, [role="button"], [role="menuitem"], [contenteditable="true"]';
-
-interface Pixel {
-  element: HTMLSpanElement;
-  animation: Animation;
-}
 
 /**
  * A drawn arrow in place of the system cursor, plus a pop of confetti pixels
@@ -44,20 +36,16 @@ export function SiteCursor() {
   const pathname = usePathname();
   const off = OFF_ROUTES.has(pathname);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const cursor = cursorRef.current;
-    const layer = layerRef.current;
     // `navigator.webdriver` is the preview recorder and the OG renderer. Their
     // Playwright mouse is a real mouse, and the clips are meant to show none.
-    if (off || !cursor || !layer || navigator.webdriver) return;
+    if (off || !cursor || navigator.webdriver) return;
 
     const root = document.documentElement;
     const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     const forcedColors = matchMedia("(forced-colors: active)");
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const pixels = new Set<Pixel>();
     let frame = 0;
     let x = 0;
     let y = 0;
@@ -110,84 +98,25 @@ export function SiteCursor() {
       schedule();
     };
 
-    const drop = (pixel: Pixel) => {
-      pixels.delete(pixel);
-      pixel.animation.cancel();
-      pixel.element.remove();
-    };
-
-    const burst = (event: PointerEvent) => {
-      const el = event.target instanceof Element ? event.target : null;
-      if (
-        reducedMotion.matches ||
-        event.button !== 0 ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.defaultPrevented ||
-        !ours(el) ||
-        // No selection check: a double or triple click selects text, and the
-        // guard then swallowed every burst after it.
-        el?.closest(NO_BURST)
-      ) {
-        return;
-      }
-
-      while (pixels.size > MAX_PIXELS) {
-        const oldest = pixels.values().next().value;
-        if (oldest) drop(oldest);
-      }
-
-      for (let i = 0; i < PIXELS_PER_BURST; i++) {
-        const element = document.createElement("span");
-        const size = i % 3 === 0 ? 2 : 3;
-        Object.assign(element.style, {
-          position: "absolute",
-          left: `${event.clientX}px`,
-          top: `${event.clientY}px`,
-          width: `${size}px`,
-          height: `${size}px`,
-          backgroundColor: PIXEL_COLORS[i % PIXEL_COLORS.length],
-        });
-        layer.append(element);
-
-        const angle =
-          (i / PIXELS_PER_BURST) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
-        const distance = 18 + Math.random() * 18;
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
-        // Out fast, then a short fall as it fades, so the pixels read as
-        // thrown rather than expanding on a ring.
-        const animation = element.animate(
-          [
-            { transform: "translate(-1px, -1px)", opacity: 0.95 },
-            {
-              transform: `translate(${dx * 0.75}px, ${dy * 0.65}px)`,
-              opacity: 0.85,
-              offset: 0.55,
-            },
-            {
-              transform: `translate(${dx}px, ${dy + 8}px) scale(0.3)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: 420 + i * 12,
-            easing: "cubic-bezier(0.2, 0.7, 0.4, 1)",
-            fill: "forwards",
-          },
-        );
-        const pixel = { element, animation };
-        pixels.add(pixel);
-        animation.finished.then(
-          () => drop(pixel),
-          () => {},
-        );
-      }
-    };
+    // poofy draws the burst on its own canvas. `down`, not `click`: its click
+    // trigger plays only the first click of a quick run. Controls keep their
+    // own press feedback, so a press on one emits nothing.
+    const stopBurst = poofy(confetti, {
+      on: "down",
+      pointerTypes: ["mouse"],
+      // A double or triple click selects text, and this skip then swallowed
+      // every burst after it.
+      skip: { selection: false },
+      filter: (event) => {
+        const el = event.target instanceof Element ? event.target : null;
+        return ours(el) && el?.closest(CONTROLS) === null;
+      },
+      limit: MAX_PIXELS,
+      options: { colors: PIXEL_COLORS },
+    });
 
     const onDown = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      burst(event);
       // A press can change the cursor without a move, a drag taking `grabbing`.
       schedule();
     };
@@ -213,7 +142,7 @@ export function SiteCursor() {
 
     return () => {
       hide();
-      for (const pixel of pixels) drop(pixel);
+      stopBurst({ immediate: true });
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);
@@ -230,37 +159,30 @@ export function SiteCursor() {
 
   if (off) return null;
 
-  // Both layers sit at the top of the z-index range, above the toaster and the
-  // Radix portals, since a cursor drawn under a menu is a cursor that vanishes.
+  // At the top of the z-index range, above the toaster and the Radix portals,
+  // since a cursor drawn under a menu is a cursor that vanishes.
   return (
-    <>
-      <div
-        ref={layerRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-2147483646 overflow-hidden"
-      />
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-2147483647 -mt-[2px] -ml-[3px] h-[22px] w-[20px] opacity-0 [view-transition-name:site-cursor]"
-      >
-        {/* px rather than the spacing scale, like a hairline: a cursor stays
+    <div
+      ref={cursorRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 z-2147483647 -mt-[2px] -ml-[3px] h-[22px] w-[20px] opacity-0 [view-transition-name:site-cursor]"
+    >
+      {/* px rather than the spacing scale, like a hairline: a cursor stays
             the size the system draws one. The wrapper is the arrow's own box,
             since a page transition captures an element by its box and a 0px
             one came out empty. Its negative margin puts the tip on the
             pointer's hotspot, and the tilt turns about that same tip so the
             hotspot never moves. */}
-        <svg
-          viewBox="0 0 20 22"
-          className="block size-full origin-[3px_2px] -rotate-14 overflow-visible fill-text-primary stroke-bg"
-          strokeWidth={3}
-          strokeLinejoin="round"
-          paintOrder="stroke fill"
-          aria-hidden="true"
-        >
-          <path d="M4.1 2.7Q3 2 3 3.3V16.4Q3 18 4.2 16.9L7.1 14.2Q7.6 13.8 8.2 13.8L12.6 13.6Q14.2 13.5 13.1 12.4Z" />
-        </svg>
-      </div>
-    </>
+      <svg
+        viewBox="0 0 20 22"
+        className="block size-full origin-[3px_2px] -rotate-14 overflow-visible fill-text-primary stroke-bg"
+        strokeWidth={3}
+        strokeLinejoin="round"
+        paintOrder="stroke fill"
+        aria-hidden="true"
+      >
+        <path d="M4.1 2.7Q3 2 3 3.3V16.4Q3 18 4.2 16.9L7.1 14.2Q7.6 13.8 8.2 13.8L12.6 13.6Q14.2 13.5 13.1 12.4Z" />
+      </svg>
+    </div>
   );
 }
